@@ -3,8 +3,10 @@ import type {
   CreateVersionPayload,
   CreateVersionResponse,
   GupyResponse,
+  JobActionType,
   JobAnalysis,
   JobPayload,
+  JobsFeedResponse,
   Resume,
   RevalidateResponse,
   SkillsOverview,
@@ -167,6 +169,26 @@ export function revalidateResume(params: {
     '/api/revalidate',
     params,
     'Falha ao reanalisar o currículo.',
+  );
+}
+
+/**
+ * Vagas internacionais (júnior/trainee) coletadas de fontes públicas
+ * (Remotive + Greenhouse, por enquanto), já classificadas e pontuadas
+ * contra o currículo base. `refresh` força ignorar o cache do backend.
+ */
+export function getJobsFeed(refresh = false): Promise<JobsFeedResponse> {
+  return getJson<JobsFeedResponse>(
+    `/api/jobs-feed${refresh ? '?refresh=true' : ''}`,
+    'Falha ao buscar vagas.',
+  );
+}
+
+export function postJobAction(jobId: string, action: JobActionType): Promise<JobsFeedResponse> {
+  return postJson<JobsFeedResponse>(
+    `/api/jobs-feed/${encodeURIComponent(jobId)}/action`,
+    { action },
+    'Falha ao registrar a ação.',
   );
 }
 

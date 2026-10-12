@@ -106,6 +106,20 @@ Roda o mesmo pipeline de **análise** do fluxo principal (`run_analysis_pipeline
 
 Mesma garantia do resto do sistema: nada é inventado, só reordenado.
 
+### Vagas internacionais (`/vagas-internacionais`)
+
+Aba que coleta vagas júnior/trainee de fontes públicas, filtra as que a pessoa pode de fato aceitar e pontua cada uma contra o currículo base. Um clique em "Gerar CV para esta vaga" leva a descrição direto para o fluxo normal (`/`), já preenchida.
+
+**Primeira fatia — só 2 fontes, sem agendamento ainda:**
+
+- **Remotive** (API pública, filtrada pelas categorias de tecnologia) e **Greenhouse** (API pública por empresa; lista de empresas-alvo editável em `backend/data/greenhouse_companies.json`, sem precisar mexer em código).
+- Deduplicação por empresa + título normalizado (`app/jobs_feed/dedupe.py`).
+- Classificação **determinística** (sem IA) de nível, elegibilidade (6 categorias: remoto global, remoto LATAM/Brasil, presencial com visto, remoto restrito, presencial sem visto, indefinida) e idioma extra exigido (`app/jobs_feed/rules.py`) — regra 2 do projeto também vale aqui: sem sinal explícito no texto da vaga, a classificação cai no lado "não assume" (ex.: "indefinida"), nunca no lado permissivo.
+- **Score reaproveita o motor de match já existente** do CV Matcher (`app.job.analyze` + `app.job.matching`) em vez de um sistema de embeddings à parte — mesma lógica que já pontua a vaga colada manualmente na tela principal.
+- Cache em memória de 1h (sem agendamento diário ainda — fica para a próxima fonte/iteração). Ações da pessoa (salvar/descartar/marcar candidatada) persistem em `backend/data/job_actions.json` — **só a ação e a data, nunca a descrição da vaga**, consistente com a política do projeto de não persistir texto de vaga/currículo entre requisições.
+
+Mais fontes (Arbeitnow, Adzuna, We Work Remotely) e agendamento automático ficam para uma próxima iteração — esta primeira fatia foi um pedido explícito de ir aos poucos.
+
 ## Como rodar
 
 ### Backend (FastAPI)
@@ -165,6 +179,8 @@ Sem `AI_API_KEY`, o backend usa o **`HeuristicProvider`**: um provider determin�
 | `POST` | `/api/base-resume/skills` | Adiciona uma habilidade ao currículo base |
 | `POST` | `/api/base-resume/skills/remove` | Remove uma habilidade adicionada anteriormente |
 | `POST` | `/api/gupy` | "Currículo versão Gupy": parágrafo de atividades + lista de palavras-chave, para ATS de campos separados (ver seção própria abaixo) |
+| `GET` | `/api/jobs-feed` | Vagas internacionais júnior/trainee coletadas, classificadas e pontuadas (`?refresh=true` ignora o cache) |
+| `POST` | `/api/jobs-feed/{id}/action` | Marca uma vaga como salva, descartada ou candidatada |
 
 ```bash
 curl -X POST http://localhost:8000/api/analyze \
@@ -233,11 +249,11 @@ Nome do arquivo (regra 15 — curto, sem cargo/score/versão/timestamp): `curric
 ## Testes
 
 ```bash
-cd backend && pytest        # ~126 testes
+cd backend && pytest        # ~176 testes
 cd frontend && npx tsc --noEmit
 ```
 
-Cobrem: análise da vaga, matching, aliases/taxonomia, proteção contra tecnologias inexistentes, confirmação de gaps (sim/não/não-tenho-certeza e seus efeitos no matching e na versão adaptada), geração das 3 estratégias e sua não-remoção/não-invenção de conteúdo, recomendação entre as 3 versões, validação factual, auto-correção, detecção de arquétipo, redações de resumo (todas passam pelo FactualGuard), imutabilidade do currículo base mesmo com confirmações, reanálise recalculando match+validação+recomendação juntos, geração e estrutura do PDF, nome de arquivo curto, vaga muito longa (>30k caracteres), vaga sem tecnologias, o currículo versão Gupy (parágrafo sem nenhuma palavra fora dos bullets do base, reordenação por relevância, keywords só com habilidades declaradas), e a camada HTTP.
+Cobrem: análise da vaga, matching, aliases/taxonomia, proteção contra tecnologias inexistentes, confirmação de gaps (sim/não/não-tenho-certeza e seus efeitos no matching e na versão adaptada), geração das 3 estratégias e sua não-remoção/não-invenção de conteúdo, recomendação entre as 3 versões, validação factual, auto-correção, detecção de arquétipo, redações de resumo (todas passam pelo FactualGuard), imutabilidade do currículo base mesmo com confirmações, reanálise recalculando match+validação+recomendação juntos, geração e estrutura do PDF, nome de arquivo curto, vaga muito longa (>30k caracteres), vaga sem tecnologias, o currículo versão Gupy (parágrafo sem nenhuma palavra fora dos bullets do base, reordenação por relevância, keywords só com habilidades declaradas), as vagas internacionais (normalização e dedup dos coletores com fontes mockadas, classificação de nível/elegibilidade/idioma, filtro de relevância técnica, cache e ações persistidas), e a camada HTTP.
 
 > Duas suítes de `test_ai_factory.py` (`test_provider_padrao_com_chave_e_anthropic`, `test_provider_gemini`) podem falhar neste ambiente por incompatibilidade de versão entre os SDKs `anthropic`/`google-genai` instalados e `httpx` — é um problema de dependências pré-existente, não relacionado à lógica do CV Matcher.
 

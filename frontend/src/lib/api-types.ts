@@ -327,3 +327,45 @@ export interface GupyResponse {
   role: string;
   company: string;
 }
+
+/** Vagas internacionais — primeira fatia: Remotive + Greenhouse. */
+export type JobLevel = 'junior_trainee' | 'outro';
+
+export type EligibilityCategory =
+  | 'remoto_global'
+  | 'remoto_latam_br'
+  | 'presencial_com_visto'
+  | 'remoto_restrito'
+  | 'presencial_sem_visto'
+  | 'indefinida';
+
+export type JobActionType = 'saved' | 'discarded' | 'applied';
+
+export interface NormalizedJob {
+  id: string;
+  source: string;
+  title: string;
+  company: string;
+  location_raw: string;
+  country: string;
+  url: string;
+  posted_at: string;
+  description: string;
+  remote: boolean;
+}
+
+export interface JobListing {
+  job: NormalizedJob;
+  level: JobLevel;
+  eligibility: EligibilityCategory;
+  extra_language_required: string | null;
+  score: number;
+  covered: string[];
+  missing: string[];
+  action: JobActionType | null;
+  is_new: boolean;
+}
+
+export interface JobsFeedResponse {
+  listings: JobListing[];
+}

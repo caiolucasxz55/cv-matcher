@@ -24,3 +24,11 @@ def _isolate_custom_skills(tmp_path, monkeypatch: pytest.MonkeyPatch):
     skills_store.reset_cache()
     yield
     skills_store.reset_cache()
+
+
+@pytest.fixture(autouse=True)
+def _isolate_jobs_feed_data(tmp_path, monkeypatch: pytest.MonkeyPatch):
+    """Evita que testes leiam/escrevam `data/job_actions.json` e
+    `data/greenhouse_companies.json` reais."""
+    monkeypatch.setenv("JOB_ACTIONS_PATH", str(tmp_path / "job_actions.json"))
+    monkeypatch.setenv("GREENHOUSE_COMPANIES_PATH", str(tmp_path / "greenhouse_companies_missing.json"))

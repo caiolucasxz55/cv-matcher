@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { GapQuestions } from '@/components/GapQuestions';
 import { MatchReport } from '@/components/MatchReport';
 import { ResumePreview } from '@/components/ResumePreview';
@@ -8,6 +8,7 @@ import { ValidationPanel } from '@/components/ValidationPanel';
 import { VersionReview } from '@/components/VersionReview';
 import { BackButton, Button, Card, Field, ScoreCard, StepIndicator } from '@/components/ui';
 import { analyzeJob, createVersion, downloadBlob, generatePdf } from '@/lib/api';
+import { consumePrefillJob } from '@/lib/jobHandoff';
 import type {
   AdaptationStrategy,
   AnalyzeResponse,
@@ -40,6 +41,16 @@ export default function Home() {
 
   const [generatingPdf, setGeneratingPdf] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
+
+  // Vinda da aba "Vagas internacionais" (botão "Gerar CV para esta vaga"):
+  // pré-preenche o formulário uma única vez ao montar.
+  useEffect(() => {
+    const prefill = consumePrefillJob();
+    if (!prefill) return;
+    setDescription(prefill.description);
+    if (prefill.company) setCompany(prefill.company);
+    if (prefill.jobTitle) setJobTitle(prefill.jobTitle);
+  }, []);
 
   function jobPayload(withConfirmations: SkillConfirmationInput[] = confirmations) {
     return {

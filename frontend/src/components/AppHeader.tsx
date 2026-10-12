@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 
 const NAV_ITEMS: { href: string; label: string; badge?: string }[] = [
   { href: '/', label: 'Início' },
+  { href: '/vagas-internacionais', label: 'Vagas internacionais', badge: 'Beta' },
   { href: '/cv-matcher-novo', label: 'CV Matcher Novo', badge: 'Beta' },
   { href: '/gupy', label: 'Versão Gupy' },
   { href: '/habilidades', label: 'Habilidades' },

@@ -1,8 +1,9 @@
-"""Serializacao em texto plano — formato consumido pelo validador de IA."""
+"""Serializacao do curriculo em texto plano, usada pelo validador
+determinístico (`app.validation.validate`) para checar presenca literal de
+uma keyword no curriculo adaptado."""
 
 from __future__ import annotations
 
-from app.job.models import JobAnalysis
 from app.resume.models import Resume
 
 
@@ -55,17 +56,3 @@ def resume_to_text(resume: Resume) -> str:
     lines.extend(f"{language.name}: {language.level}" for language in resume.languages)
 
     return "\n".join(lines)
-
-
-def job_analysis_to_text(analysis: JobAnalysis) -> str:
-    return "\n".join(
-        [
-            f"Cargo: {analysis.job_title}",
-            f"Empresa: {analysis.company or '(não informada)'}",
-            f"Senioridade: {analysis.seniority}",
-            f"Requisitos obrigatórios: {', '.join(analysis.required_skills) or '(nenhum)'}",
-            f"Requisitos desejáveis: {', '.join(analysis.preferred_skills) or '(nenhum)'}",
-            f"Responsabilidades: {' | '.join(analysis.responsibilities) or '(nenhuma)'}",
-            f"Keywords ATS: {', '.join(analysis.ats_keywords)}",
-        ]
-    )

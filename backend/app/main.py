@@ -17,7 +17,7 @@ app = FastAPI(
     title="CV Matcher API",
     description=(
         "Adapta um currículo base para vagas específicas sem inventar experiência. "
-        "A adaptação é determinística; a IA atua apenas como analista e validadora."
+        "A adaptação é 100% determinística; a IA atua só como analista da vaga."
     ),
     version="1.0.0",
 )
@@ -48,12 +48,14 @@ async def health() -> dict[str, object]:
     }
 
     # Observabilidade do cache de IA (app.ai.cache) — só existe em providers
-    # remotos (Anthropic/Gemini); o heurístico não faz chamadas externas.
-    validation_cache = getattr(provider, "_validation_cache", None)
-    if validation_cache is not None:
+    # remotos (Anthropic/Gemini); o heurístico não faz chamadas externas. A
+    # IA só participa da análise da vaga (ver `app.ai.provider`), então o
+    # único cache relevante agora é o de `analyze_job_description`.
+    job_analysis_cache = getattr(provider, "_job_analysis_cache", None)
+    if job_analysis_cache is not None:
         payload["ai_cache"] = {
-            "validation_entries": len(validation_cache),
-            "validation_hit_rate": validation_cache.stats.hit_rate,
+            "job_analysis_entries": len(job_analysis_cache),
+            "job_analysis_hit_rate": job_analysis_cache.stats.hit_rate,
         }
 
     return payload

@@ -2,7 +2,7 @@
 
 Ferramenta de otimização de currículo **baseada em evidências**: analisa a descrição de uma vaga, compara com um currículo base fixo e adapta a ênfase — **sem inventar experiência**.
 
-> Não é um gerador de currículo. O texto do currículo é montado por código determinístico a partir do currículo base; a IA atua apenas como **analista, classificadora e validadora**.
+> Não é um gerador de currículo. O texto do currículo é montado por código determinístico a partir do currículo base; a IA atua apenas como **analista da vaga** — a adaptação, a ordenação e a validação do currículo são 100% determinísticas.
 
 ---
 
@@ -85,7 +85,7 @@ Três barreiras independentes, específicas do fluxo automático de adaptação:
 
 1. **Nada é redigido em tempo de execução.** As redações de arquétipo são texto do autor, declarado em `archetypes.py` — mesmo status dos fragmentos de `summary_template`. A IA não escreve currículo.
 2. **O `{techs}` só aceita evidência.** As tecnologias que entram numa redação passam por `index.has_any_evidence()`; sem evidência, ficam de fora.
-3. **A IA opera com vocabulário fechado.** Termos fora da taxonomia são descartados em `merge_ai_signals`; na recomendação de ênfase ela só cita termos já evidenciados.
+3. **A IA opera com vocabulário fechado.** Termos fora da taxonomia são descartados em `merge_ai_signals` — a única etapa onde a IA ainda participa (análise da vaga); ela nunca toca a ordenação, a validação nem a redação do currículo adaptado.
 
 Se a vaga pede Kubernetes e o candidato não tem, o sistema reporta
 `GAP: Kubernetes não identificado no currículo base` e **não** adiciona automaticamente ao currículo.
@@ -161,7 +161,7 @@ Para mudar as portas expostas, edite `docker-compose.yml` (`ports:` de cada serv
 
 ### Sem chave de IA
 
-Sem `AI_API_KEY`, o backend usa o **`HeuristicProvider`**: um provider determinístico e offline que implementa o mesmo contrato `AIProvider`. A aplicação funciona de ponta a ponta — análise, matching, adaptação, validação e PDF — apenas sem a camada semântica. `GET /api/health` informa qual provider está ativo.
+Sem `AI_API_KEY`, o backend usa o **`HeuristicProvider`**: um provider determinístico e offline que implementa o mesmo contrato `AIProvider`. A aplicação funciona de ponta a ponta — análise, matching, adaptação, validação e PDF — apenas sem a reclassificação semântica da vaga (o resto do sistema já é determinístico com ou sem IA). `GET /api/health` informa qual provider está ativo.
 
 ---
 
@@ -192,26 +192,23 @@ curl -X POST http://localhost:8000/api/analyze \
 
 ## Camada de IA
 
-`AIProvider` (`backend/app/ai/provider.py`) é uma interface abstrata com três operações — todas de **análise**, nenhuma de geração:
+`AIProvider` (`backend/app/ai/provider.py`) é uma interface abstrata com **uma única operação**, de análise, nunca de geração:
 
 | Operação | Papel |
 | --- | --- |
-| `analyze_job_description` | Classifica requisitos como obrigatórios/desejáveis |
-| `recommend_adaptation` | Indica quais termos **já existentes** destacar |
-| `validate_resume` | Audita o currículo adaptado contra o base |
+| `analyze_job_description` | Classifica requisitos como obrigatórios/desejáveis; reclassifica senioridade e cargo quando o parser determinístico não identifica |
 
-Implementações: `AnthropicProvider` (Claude, com structured outputs), `GeminiProvider` (Gemini, com `response_schema` a partir dos próprios modelos Pydantic) e `HeuristicProvider` (offline). O provider ativo é resolvido em `backend/app/ai/factory.py` a partir de `AI_API_KEY` + `AI_PROVIDER` ("anthropic", padrão, ou "gemini"; "heuristic" força o modo offline mesmo com chave configurada).
+A IA **não participa mais da validação do currículo adaptado nem da ordenação de ênfase** — essas duas etapas já eram, ou passaram a ser, 100% determinísticas (ver "Por que a geração automática nunca inventa experiência" e `app/validation/validate.py`). Isso não foi uma decisão por princípio: testamos as três operações que a IA fazia antes (análise da vaga, ênfase de adaptação, validação do adaptado) e só a primeira mostrou ganho real e repetível — a análise determinística por regex erra a classificação obrigatório/desejável em vagas escritas em texto corrido (sem cabeçalhos "Requisitos:"/"Diferenciais:"), e a IA corrige isso de forma consistente. A validação por IA, em contraste, se mostrou **instável**: o mesmo par currículo+vaga podia ser aprovado numa chamada e reprovado na seguinte sem nada ter mudado, inclusive sinalizando como "sem respaldo" uma frase do próprio currículo base — e o `FactualGuard` determinístico (compara cada palavra do adaptado com o vocabulário do base) já cobria a garantia central do sistema sozinho.
+
+Implementações: `AnthropicProvider` (Claude, com structured outputs), `GeminiProvider` (Gemini, com `response_schema` a partir dos próprios modelos Pydantic) e `HeuristicProvider` (offline, usa a mesma análise determinística do resto do sistema). O provider ativo é resolvido em `backend/app/ai/factory.py` a partir de `AI_API_KEY` + `AI_PROVIDER` ("anthropic", padrão, ou "gemini"; "heuristic" força o modo offline mesmo com chave configurada).
 
 Prompts centralizados em `backend/app/ai/prompts/` — nenhum prompt espalhado pelo código.
 
-### Cache — a IA não reprocessa o currículo inteiro a cada chamada
+### Cache
 
-O currículo base é imutável, mas `POST /api/versions` valida **3 variantes** por vaga (regra 9), e auto-fix pode reavaliar a mesma variante de novo. Sem cache isso significa reenviar o currículo base inteiro à IA várias vezes por análise. Duas camadas (`backend/app/ai/cache.py`):
+`analyze_job_description` é chamada uma única vez por vaga (as 3 variantes da regra 9 reaproveitam a mesma análise, não reanalisam cada uma). Ainda assim, repetir a mesma vaga entre `/api/analyze` e `/api/versions`, ou uma nova tentativa após falha, dispara o mesmo pedido de novo — o **cache exato em processo** (`AsyncLRUCache`, `backend/app/ai/cache.py`) evita reprocessar: pedidos byte-a-byte idênticos reaproveitam a resposta anterior, e chamadas concorrentes com a mesma chave se juntam numa só.
 
-1. **Cache exato em processo** (`AsyncLRUCache`, em `AnthropicProvider` e `GeminiProvider`): pedidos byte-a-byte idênticos (mesmo currículo base + mesma vaga + mesmo currículo adaptado) reaproveitam a resposta anterior — sem heurística de similaridade. Chamadas concorrentes com a mesma chave também se juntam numa só (a segunda espera o resultado da primeira em vez de disparar outra chamada). Isso cobre reanálises repetidas e rodadas de auto-fix que não mudaram nada.
-2. **Prompt caching nativo da Anthropic** (`cache_control: ephemeral` no bloco do currículo base, dentro de `AnthropicProvider.validate_resume`): cobre o caso que o cache exato não cobre — as 3 variantes de uma mesma vaga têm o mesmo currículo base mas currículo *adaptado* diferente, então são 3 chamadas de fato, mas a Anthropic não precisa reprocessar o bloco do currículo base do zero em cada uma.
-
-`GET /api/health` expõe `ai_cache.validation_entries`/`validation_hit_rate` quando o provider ativo é remoto.
+`GET /api/health` expõe `ai_cache.job_analysis_entries`/`job_analysis_hit_rate` quando o provider ativo é remoto.
 
 **Trade-off de privacidade:** o cache vive só em memória do processo, é limitado por tamanho (LRU, descarta o mais antigo) e é descartado ao reiniciar o servidor — nunca é gravado em disco. Ainda assim, é uma exceção deliberada à política geral do projeto de não persistir texto de vaga/currículo entre requisições (ver Segurança). Para desativar num deploy específico, instancie os providers com `AsyncLRUCache(maxsize=0)` (nunca retém nada de uma chamada para a outra) em vez do padrão `DEFAULT_MAXSIZE=128`.
 

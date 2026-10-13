@@ -30,7 +30,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from app.ai.factory import get_ai_provider
-from app.ai.provider import AdaptationRequest, AIProvider, JobAnalysisRequest
+from app.ai.provider import AIProvider, JobAnalysisRequest
 from app.job.analyze import analyze_job_deterministic, merge_ai_signals
 from app.job.confirmations import (
     GapQuestion,
@@ -204,7 +204,6 @@ async def run_analysis_pipeline(
         index=index,
         analysis=analysis,
         match=match,
-        provider=provider,
     )
 
     return AnalysisResult(
@@ -227,7 +226,6 @@ async def _build_variant(
     index: EvidenceIndex,
     analysis: JobAnalysis,
     match: MatchReport,
-    provider: AIProvider,
     emphasis: AdaptationEmphasis,
     strategy: AdaptationStrategy,
     summary_override: str | None,
@@ -251,7 +249,6 @@ async def _build_variant(
         index=index,
         analysis=analysis,
         match=match,
-        provider=provider,
     )
 
     round_index = 1
@@ -267,7 +264,6 @@ async def _build_variant(
             index=index,
             analysis=analysis,
             match=match,
-            provider=provider,
         )
         round_index += 1
 
@@ -367,24 +363,10 @@ async def run_version_pipeline(
         else None
     )
 
-    # Enfase (IA) — apenas hints de ordenacao, nunca conteudo novo.
+    # Nenhuma enfase de IA aqui (ver `app.ai.provider` — a IA so atua na
+    # analise da vaga); a ordenacao dentro de cada estrategia ja vem de
+    # `_augment_relevance` em `app.resume.adapt`.
     emphasis = AdaptationEmphasis()
-    try:
-        recommended = await provider.recommend_adaptation(
-            AdaptationRequest(
-                job_title=analysis.job_title,
-                company=analysis.company,
-                required_terms=analysis.required_skills,
-                preferred_terms=analysis.preferred_skills,
-                evidenced_terms=tuple(index.by_term.keys()),
-            )
-        )
-        emphasis = AdaptationEmphasis(
-            prioritize_terms=tuple(recommended.prioritize_terms),
-            deprioritize_terms=tuple(recommended.deprioritize_terms),
-        )
-    except Exception:  # noqa: BLE001 - enfase e opcional
-        pass
 
     variants: dict[AdaptationStrategy, VariantResult] = {}
     for strategy in STRATEGIES:
@@ -396,7 +378,6 @@ async def run_version_pipeline(
             index=index,
             analysis=analysis,
             match=match,
-            provider=provider,
             emphasis=emphasis,
             strategy=strategy,
             summary_override=option.text if option else None,
@@ -441,7 +422,6 @@ async def run_recompute_pipeline(
     *,
     resume: Resume,
     analysis: JobAnalysis,
-    provider: AIProvider | None = None,
     base: Resume | None = None,
     confirmations: tuple[SkillConfirmation, ...] = (),
 ) -> RecomputeResult:
@@ -455,7 +435,6 @@ async def run_recompute_pipeline(
     sendo sinalizado, exatamente como antes da edicao.
     """
     base = base or get_base_resume()
-    provider = provider or get_ai_provider()
     index = _effective_index(base, confirmations)
 
     match = build_match_report(analysis, index)
@@ -465,7 +444,6 @@ async def run_recompute_pipeline(
         index=index,
         analysis=analysis,
         match=match,
-        provider=provider,
     )
     recommendation = recommend_adaptation(base=base, analysis=analysis, match=match, index=index)
 

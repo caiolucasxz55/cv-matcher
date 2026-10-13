@@ -45,4 +45,3 @@ class ValidationResult(Frozen):
 
     recommendations: tuple[str, ...] = ()
     ats_checks: tuple[AtsCheck, ...] = ()
-    validator: str  # "deterministic" | "deterministic+ai"

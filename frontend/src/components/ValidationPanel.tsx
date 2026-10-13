@@ -50,14 +50,7 @@ export function ValidationPanel({
   ];
 
   return (
-    <Card
-      title="Validação"
-      subtitle={`Validador: ${
-        validation.validator === 'deterministic+ai'
-          ? 'checagem determinística + auditoria por IA'
-          : 'checagem determinística'
-      }`}
-    >
+    <Card title="Validação" subtitle="Checagem 100% determinística — compara cada palavra do currículo adaptado com o vocabulário do currículo base.">
       <div
         className={`mb-4 rounded-lg border p-3 text-sm ${
           validation.is_valid

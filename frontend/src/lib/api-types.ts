@@ -177,7 +177,6 @@ export interface ValidationResult {
   job_alignment: number;
   recommendations: string[];
   ats_checks: AtsCheck[];
-  validator: 'deterministic' | 'deterministic+ai';
 }
 
 export interface ArchetypeScore {

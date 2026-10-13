@@ -14,7 +14,7 @@ recomendação entre as 3 variantes) em vez de duplicá-las.
 from __future__ import annotations
 
 from app.ai.factory import get_ai_provider
-from app.ai.provider import AdaptationRequest, AIProvider
+from app.ai.provider import AIProvider
 from app.job.confirmations import SkillConfirmation, confirmed_terms, pending_gap_questions
 from app.job.models import JobInput
 from app.pdf.filename import build_pdf_filename
@@ -47,7 +47,6 @@ async def _build_focused_variant(
     index: EvidenceIndex,
     analysis,
     match,
-    provider: AIProvider,
     emphasis: AdaptationEmphasis,
     strategy: AdaptationStrategy,
     summary_override: str | None,
@@ -71,7 +70,6 @@ async def _build_focused_variant(
         index=index,
         analysis=analysis,
         match=match,
-        provider=provider,
     )
 
     round_index = 1
@@ -87,7 +85,6 @@ async def _build_focused_variant(
             index=index,
             analysis=analysis,
             match=match,
-            provider=provider,
         )
         round_index += 1
 
@@ -129,24 +126,9 @@ async def run_focused_version_pipeline(
         else None
     )
 
-    # Enfase (IA) — apenas hints de ordenacao, nunca conteudo novo.
+    # Nenhuma enfase de IA aqui (ver `app.ai.provider` — a IA so atua na
+    # analise da vaga).
     emphasis = AdaptationEmphasis()
-    try:
-        recommended = await provider.recommend_adaptation(
-            AdaptationRequest(
-                job_title=analysis.job_title,
-                company=analysis.company,
-                required_terms=analysis.required_skills,
-                preferred_terms=analysis.preferred_skills,
-                evidenced_terms=tuple(index.by_term.keys()),
-            )
-        )
-        emphasis = AdaptationEmphasis(
-            prioritize_terms=tuple(recommended.prioritize_terms),
-            deprioritize_terms=tuple(recommended.deprioritize_terms),
-        )
-    except Exception:  # noqa: BLE001 - enfase e opcional
-        pass
 
     variants: dict[AdaptationStrategy, VariantResult] = {}
     for strategy in STRATEGIES:
@@ -158,7 +140,6 @@ async def run_focused_version_pipeline(
             index=index,
             analysis=analysis,
             match=match,
-            provider=provider,
             emphasis=emphasis,
             strategy=strategy,
             summary_override=option.text if option else None,

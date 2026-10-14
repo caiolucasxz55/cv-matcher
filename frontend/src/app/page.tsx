@@ -6,13 +6,22 @@ import { MatchReport } from '@/components/MatchReport';
 import { ResumePreview } from '@/components/ResumePreview';
 import { ValidationPanel } from '@/components/ValidationPanel';
 import { VersionReview } from '@/components/VersionReview';
-import { BackButton, Button, Card, Field, ScoreCard, StepIndicator } from '@/components/ui';
+import {
+  BackButton,
+  Button,
+  Card,
+  Field,
+  LanguageSelector,
+  ScoreCard,
+  StepIndicator,
+} from '@/components/ui';
 import { analyzeJob, createVersion, downloadBlob, generatePdf } from '@/lib/api';
 import { consumePrefillJob } from '@/lib/jobHandoff';
 import type {
   AdaptationStrategy,
   AnalyzeResponse,
   CreateVersionResponse,
+  CvLocale,
   Resume,
   SkillConfirmationInput,
 } from '@/lib/api-types';
@@ -28,6 +37,7 @@ export default function Home() {
   const [company, setCompany] = useState('');
   const [jobTitle, setJobTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [language, setLanguage] = useState<CvLocale>('pt-br');
   const [confirmations, setConfirmations] = useState<SkillConfirmationInput[]>([]);
 
   const [step, setStep] = useState<Step>('form');
@@ -58,6 +68,7 @@ export default function Home() {
       company: company.trim() || undefined,
       job_title: jobTitle.trim() || undefined,
       confirmations: withConfirmations,
+      language,
     };
   }
 
@@ -176,6 +187,12 @@ export default function Home() {
                 placeholder="Ex.: Desenvolvedor Backend Python"
                 className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-zinc-900"
               />
+            </Field>
+          </div>
+
+          <div className="mt-4">
+            <Field label="Idioma do currículo">
+              <LanguageSelector value={language} onChange={setLanguage} />
             </Field>
           </div>
 

@@ -6,7 +6,15 @@ alterado, cada adaptacao produz uma nova versao derivada.
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict
+
+#: Idioma de EXIBICAO do curriculo — nao confundir com `ResumeLanguage`
+#: (idiomas que a pessoa fala, ex.: "Inglês: Avançado"). Cada valor aqui tem
+#: um currículo base traduzido à mão correspondente (ver
+#: `app.resume.locale`) — nunca gerado em tempo de execução.
+CvLocale = Literal["pt-br", "en", "es"]
 
 
 class Frozen(BaseModel):
@@ -102,6 +110,7 @@ class Resume(Frozen):
     id: str
     version: str
     kind: str  # "base" | "adapted"
+    locale: CvLocale = "pt-br"
     basics: ResumeBasics
     summary: str
     experience: tuple[ResumeExperience, ...] = ()

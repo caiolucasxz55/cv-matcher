@@ -30,7 +30,7 @@ from app.pipeline import (
 from app.resume.adapt import AdaptationEmphasis, AdaptationStrategy, ResumeAdaptation
 from app.resume.evidence import EvidenceIndex
 from app.resume.focused_adapt import adapt_resume_focused
-from app.resume.models import Resume
+from app.resume.models import CvLocale, Resume
 from app.resume.skills_store import get_base_resume
 from app.resume.summary_builder import (
     build_summary_options,
@@ -101,11 +101,12 @@ async def run_focused_version_pipeline(
     provider: AIProvider | None = None,
     base: Resume | None = None,
     confirmations: tuple[SkillConfirmation, ...] = (),
+    language: CvLocale = "pt-br",
 ) -> VersionResult:
     """Cria as TRÊS variantes do "CV Matcher Novo" para a vaga — mesma
     forma de `run_version_pipeline`, habilidades curadas pela categoria
     dominante em vez de só reordenadas."""
-    base = base or get_base_resume()
+    base = base or get_base_resume(language)
     provider = provider or get_ai_provider()
 
     base_snapshot = base.model_dump_json()
@@ -115,9 +116,11 @@ async def run_focused_version_pipeline(
     analysis, match = await _analyze_job(job, provider, index)
     recommendation = recommend_adaptation(base=base, analysis=analysis, match=match, index=index)
 
+    # Redacoes de arquetipo so existem em pt-br (ver `run_version_pipeline`
+    # em `app.pipeline` para o racional completo).
     chosen_archetype = archetype_id or recommendation.detected_archetype
     summary_options = ()
-    if chosen_archetype:
+    if chosen_archetype and language == "pt-br":
         summary_options = tuple(build_summary_options(chosen_archetype, index, match.relevance))
 
     forced_option = (
@@ -146,7 +149,7 @@ async def run_focused_version_pipeline(
             confirmed=confirmed,
         )
 
-    pdf_filename = build_pdf_filename(company=analysis.company)
+    pdf_filename = build_pdf_filename(company=analysis.company, locale=language)
 
     return VersionResult(
         analysis=analysis,

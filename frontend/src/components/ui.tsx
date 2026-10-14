@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import type { CvLocale } from '@/lib/api-types';
 
 export function Card({
   title,
@@ -38,6 +39,41 @@ export function Field({
       {children}
       {hint && <span className="mt-1 block text-xs text-zinc-400">{hint}</span>}
     </label>
+  );
+}
+
+const LANGUAGE_OPTIONS: { value: CvLocale; label: string }[] = [
+  { value: 'pt-br', label: 'Português' },
+  { value: 'en', label: 'English' },
+  { value: 'es', label: 'Español' },
+];
+
+/** Idioma do currículo gerado — nunca da vaga colada. Padrão 'pt-br'. */
+export function LanguageSelector({
+  value,
+  onChange,
+}: {
+  value: CvLocale;
+  onChange: (language: CvLocale) => void;
+}) {
+  return (
+    <div className="inline-flex rounded-lg border border-zinc-300 p-0.5" role="group">
+      {LANGUAGE_OPTIONS.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          onClick={() => onChange(option.value)}
+          aria-pressed={value === option.value}
+          className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+            value === option.value
+              ? 'bg-zinc-900 text-white'
+              : 'text-zinc-600 hover:bg-zinc-100'
+          }`}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
   );
 }
 

@@ -35,14 +35,14 @@ async def generate_pdf(request: PdfRequest) -> Response:
     geração — quem decide se segue em frente é sempre a pessoa, nunca o
     sistema.
     """
-    guard = run_factual_guard(request.resume, get_base_evidence_index())
+    guard = run_factual_guard(request.resume, get_base_evidence_index(request.resume.locale))
     if not guard.ok:
         logger.warning(
             "PDF gerado com informação sem respaldo no currículo base: %s",
             [finding.value for finding in (*guard.hallucinations, *guard.unsupported_claims)],
         )
 
-    filename = build_pdf_filename(company=request.company)
+    filename = build_pdf_filename(company=request.company, locale=request.resume.locale)
 
     try:
         pdf = render_resume_pdf(request.resume, filename)

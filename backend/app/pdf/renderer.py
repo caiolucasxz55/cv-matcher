@@ -30,7 +30,15 @@ from reportlab.platypus import (
     Spacer,
 )
 
+from app.resume.locale import SECTION_TITLES
 from app.resume.models import Resume
+
+_DOC_TITLE_WORD = {"pt-br": "Currículo", "en": "Resume", "es": "Currículum"}
+_DOC_SUBJECT = {
+    "pt-br": "Currículo profissional",
+    "en": "Professional resume",
+    "es": "Currículum profesional",
+}
 
 _TEXT = HexColor("#1A1A1A")
 _MUTED = HexColor("#555555")
@@ -106,6 +114,8 @@ def _bullet_list(texts: list[str]) -> ListFlowable:
 
 
 def render_resume_pdf(resume: Resume, filename: str) -> PdfGenerationResult:
+    titles = SECTION_TITLES[resume.locale]
+
     buffer = BytesIO()
     doc = SimpleDocTemplate(
         buffer,
@@ -114,9 +124,9 @@ def render_resume_pdf(resume: Resume, filename: str) -> PdfGenerationResult:
         rightMargin=14 * mm,
         topMargin=12 * mm,
         bottomMargin=11 * mm,
-        title=f"Currículo — {resume.basics.name}",
+        title=f"{_DOC_TITLE_WORD[resume.locale]} — {resume.basics.name}",
         author=resume.basics.name,
-        subject="Currículo profissional",
+        subject=_DOC_SUBJECT[resume.locale],
         creator="CV Matcher",
     )
 
@@ -142,10 +152,10 @@ def render_resume_pdf(resume: Resume, filename: str) -> PdfGenerationResult:
 
     story.append(Spacer(1, 4))
 
-    story.extend(_section_title("Resumo profissional"))
+    story.extend(_section_title(titles.summary))
     story.append(Paragraph(_esc(resume.summary), _BODY))
 
-    story.extend(_section_title("Experiência profissional"))
+    story.extend(_section_title(titles.experience))
     for experience in resume.experience:
         block: list = [
             Paragraph(f"{_esc(experience.role)} — {_esc(experience.company)}", _ROLE),
@@ -155,14 +165,14 @@ def render_resume_pdf(resume: Resume, filename: str) -> PdfGenerationResult:
         ]
         story.append(KeepTogether(block))
 
-    story.extend(_section_title("Formação"))
+    story.extend(_section_title(titles.education))
     for education in resume.education:
         story.append(Paragraph(_esc(education.degree), _ROLE))
         story.append(
             Paragraph(f"{_esc(education.institution)}  ·  {_esc(education.period)}", _META)
         )
 
-    story.extend(_section_title("Habilidades técnicas"))
+    story.extend(_section_title(titles.skills))
     for category in resume.skill_categories:
         story.append(
             Paragraph(
@@ -171,7 +181,7 @@ def render_resume_pdf(resume: Resume, filename: str) -> PdfGenerationResult:
         )
 
     if resume.projects:
-        story.extend(_section_title("Projetos"))
+        story.extend(_section_title(titles.projects))
         for project in resume.projects:
             block = [
                 Paragraph(_esc(project.name), _ROLE),
@@ -183,11 +193,11 @@ def render_resume_pdf(resume: Resume, filename: str) -> PdfGenerationResult:
             story.append(KeepTogether(block))
 
     if resume.courses:
-        story.extend(_section_title("Cursos"))
+        story.extend(_section_title(titles.courses))
         story.append(_bullet_list([course.name for course in resume.courses]))
 
     if resume.languages:
-        story.extend(_section_title("Idiomas"))
+        story.extend(_section_title(titles.languages))
         story.append(
             _bullet_list([f"{lang.name}: {lang.level}" for lang in resume.languages])
         )

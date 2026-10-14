@@ -18,7 +18,7 @@ from app.pipeline import (
     run_version_pipeline,
 )
 from app.resume.adapt import STRATEGY_LABELS, AdaptationStrategy
-from app.resume.models import Resume
+from app.resume.models import CvLocale, Resume
 from app.validation.models import ValidationResult
 from app.versions import VersionRecord, list_versions
 
@@ -52,6 +52,9 @@ class JobPayload(BaseModel):
     job_title: str | None = Field(default=None, max_length=160)
     #: Respostas já dadas às perguntas de gap desta vaga (regra 2).
     confirmations: tuple[SkillConfirmationIn, ...] = ()
+    #: Idioma do currículo gerado — nunca da vaga (a vaga pode estar em
+    #: qualquer idioma, isso não muda o currículo). Padrão pt-br.
+    language: CvLocale = "pt-br"
 
     def to_job_input(self) -> JobInput:
         return JobInput(
@@ -236,7 +239,9 @@ async def analyze(payload: JobPayload) -> AnalyzeResponse:
     """Avalia se o currículo base (+ confirmações) atende a vaga. Não adapta nada."""
     try:
         result = await run_analysis_pipeline(
-            payload.to_job_input(), confirmations=payload.to_confirmations()
+            payload.to_job_input(),
+            confirmations=payload.to_confirmations(),
+            language=payload.language,
         )
     except Exception:  # noqa: BLE001
         logger.exception("Falha na análise da vaga")
@@ -266,6 +271,7 @@ async def create_version(payload: CreateVersionPayload) -> CreateVersionResponse
             archetype_id=payload.archetype_id,
             summary_option_id=payload.summary_option_id,
             confirmations=payload.to_confirmations(),
+            language=payload.language,
         )
     except Exception:  # noqa: BLE001
         logger.exception("Falha ao criar a versão adaptada")

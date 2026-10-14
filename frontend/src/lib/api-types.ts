@@ -85,10 +85,16 @@ export interface ResumeSummaryTemplate {
   fallback: string;
 }
 
+/** Idioma de EXIBIÇÃO do currículo — não confundir com `ResumeLanguage`
+ * (idiomas que a pessoa fala). Cada valor tem um currículo base traduzido à
+ * mão correspondente no backend; nunca gerado em tempo de execução. */
+export type CvLocale = 'pt-br' | 'en' | 'es';
+
 export interface Resume {
   id: string;
   version: string;
   kind: 'base' | 'adapted';
+  locale: CvLocale;
   basics: ResumeBasics;
   summary: string;
   experience: ResumeExperience[];
@@ -287,6 +293,8 @@ export interface JobPayload {
   company?: string;
   job_title?: string;
   confirmations?: SkillConfirmationInput[];
+  /** Idioma do currículo gerado (não da vaga). Padrão 'pt-br'. */
+  language?: CvLocale;
 }
 
 export interface CreateVersionPayload extends JobPayload {

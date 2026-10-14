@@ -50,7 +50,7 @@ from app.resume.adapt import (
     adapt_resume,
 )
 from app.resume.evidence import EvidenceIndex, build_evidence_index
-from app.resume.models import Resume
+from app.resume.models import CvLocale, Resume
 from app.resume.skills_store import get_base_resume
 from app.resume.summary_builder import (
     AdaptationRecommendation,
@@ -189,9 +189,10 @@ async def run_analysis_pipeline(
     provider: AIProvider | None = None,
     base: Resume | None = None,
     confirmations: tuple[SkillConfirmation, ...] = (),
+    language: CvLocale = "pt-br",
 ) -> AnalysisResult:
     """Avalia o curriculo BASE (+ confirmacoes) contra a vaga. Nao adapta nada."""
-    base = base or get_base_resume()
+    base = base or get_base_resume(language)
     provider = provider or get_ai_provider()
     index = _effective_index(base, confirmations)
 
@@ -215,7 +216,7 @@ async def run_analysis_pipeline(
             base=base, analysis=analysis, match=match, index=index
         ),
         pending_gap_questions=pending_gap_questions(match, confirmations),
-        pdf_filename=build_pdf_filename(company=analysis.company),
+        pdf_filename=build_pdf_filename(company=analysis.company, locale=language),
         provider_name=provider.name,
     )
 
@@ -329,6 +330,7 @@ async def run_version_pipeline(
     provider: AIProvider | None = None,
     base: Resume | None = None,
     confirmations: tuple[SkillConfirmation, ...] = (),
+    language: CvLocale = "pt-br",
 ) -> VersionResult:
     """Cria as TRES variantes do curriculo para a vaga (regra 9).
 
@@ -338,7 +340,7 @@ async def run_version_pipeline(
     ele, cada estrategia escolhe a redacao mais adequada a si mesma
     (`select_summary_option`).
     """
-    base = base or get_base_resume()
+    base = base or get_base_resume(language)
     provider = provider or get_ai_provider()
 
     base_snapshot = base.model_dump_json()
@@ -350,9 +352,14 @@ async def run_version_pipeline(
         base=base, analysis=analysis, match=match, index=index
     )
 
+    # Redacoes de arquetipo (`archetypes.py`) so existem em pt-br por
+    # enquanto — oferece-las so quando o idioma do curriculo e pt-br; em
+    # en/es o resumo cai no fallback dinamico (`build_adapted_summary`, ja
+    # traduzido via `summary_template` + `app.resume.locale`), nunca mistura
+    # idioma.
     chosen_archetype = archetype_id or recommendation.detected_archetype
     summary_options: tuple[SummaryOption, ...] = ()
-    if chosen_archetype:
+    if chosen_archetype and language == "pt-br":
         summary_options = tuple(
             build_summary_options(chosen_archetype, index, match.relevance)
         )
@@ -384,7 +391,7 @@ async def run_version_pipeline(
             confirmed=confirmed,
         )
 
-    pdf_filename = build_pdf_filename(company=analysis.company)
+    pdf_filename = build_pdf_filename(company=analysis.company, locale=language)
 
     for strategy, variant in variants.items():
         record_version(
@@ -432,9 +439,12 @@ async def run_recompute_pipeline(
     curriculo BASE (+ confirmacoes) — nunca do proprio `resume` editado,
     senao qualquer edicao se autovalidaria trivialmente. Assim, adicionar um
     termo que a base nao sustenta (e que a pessoa nao confirmou) continua
-    sendo sinalizado, exatamente como antes da edicao.
+    sendo sinalizado, exatamente como antes da edicao. O idioma do indice
+    acompanha o do proprio `resume` editado (`resume.locale`) — nunca
+    pt-br fixo, senao um curriculo em ingles seria auditado contra o
+    vocabulario em portugues e toda palavra apareceria como sem respaldo.
     """
-    base = base or get_base_resume()
+    base = base or get_base_resume(resume.locale)
     index = _effective_index(base, confirmations)
 
     match = build_match_report(analysis, index)

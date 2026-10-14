@@ -26,6 +26,7 @@ from app.job.matching import score_terms
 from app.job.models import JobAnalysis, MatchReport
 from app.job.taxonomy import TermCategory, detect_terms, get_category, resolve_canonical
 from app.resume.evidence import EvidenceIndex
+from app.resume.locale import SUMMARY_CONNECTORS
 from app.resume.models import Resume, ResumeExperience, ResumeSkillCategory
 
 MAX_SUMMARY_TECHS = 5
@@ -111,12 +112,12 @@ def reset_version_counter() -> None:
     _version_counter = itertools.count(1)
 
 
-def _join_with_and(items: list[str]) -> str:
+def _join_with_and(items: list[str], and_word: str = " e ") -> str:
     if not items:
         return ""
     if len(items) == 1:
         return items[0]
-    return f"{', '.join(items[:-1])} e {items[-1]}"
+    return f"{', '.join(items[:-1])}{and_word}{items[-1]}"
 
 
 def build_adapted_summary(
@@ -167,11 +168,18 @@ def build_adapted_summary(
     scored_focus.sort()
     focus = [fragment.text for _, _, fragment in scored_focus[:MAX_SUMMARY_FOCUS]]
 
-    sentences = [f"{template.role} {template.opening} {_join_with_and(techs)}."]
+    connectors = SUMMARY_CONNECTORS[base.locale]
+    sentences = [
+        f"{template.role} {template.opening} {_join_with_and(techs, connectors.and_word)}."
+    ]
     if capabilities:
-        sentences.append(f"Experiência em {_join_with_and(capabilities)}.")
+        sentences.append(
+            f"{connectors.experience_in} {_join_with_and(capabilities, connectors.and_word)}."
+        )
     if focus:
-        sentences.append(f"Atuação com foco em {_join_with_and(focus)}.")
+        sentences.append(
+            f"{connectors.focused_on} {_join_with_and(focus, connectors.and_word)}."
+        )
     return " ".join(sentences)
 
 

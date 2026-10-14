@@ -120,6 +120,20 @@ Aba que coleta vagas júnior/trainee de fontes públicas, filtra as que a pessoa
 
 Mais fontes (Arbeitnow, Adzuna, We Work Remotely) e agendamento automático ficam para uma próxima iteração — esta primeira fatia foi um pedido explícito de ir aos poucos.
 
+### Currículo em outro idioma (pt-br, en, es)
+
+Um seletor na tela principal e no "CV Matcher Novo" (padrão **pt-br**) gera o currículo inteiro — resumo, experiência, projetos, formação, habilidades, cursos, idiomas — em inglês ou espanhol. Pensado para combinar com a aba de vagas internacionais: a vaga encontrada ali geralmente já está no idioma certo para o currículo sair no mesmo idioma.
+
+**Mesma garantia do resto do sistema, não uma exceção**: tradução é **texto do autor, escrito à mão e pré-aprovado** — nunca gerada por IA em tempo de execução. `backend/app/resume/base_resume_en.py` e `base_resume_es.py` são traduções manuais completas do currículo base (`base_resume.py`), com os **mesmos `id`s e os mesmos `terms` canônicos** — só o texto ao redor muda. Cada um carrega seu próprio `Resume.locale`, e o resto do sistema lê esse campo para se comportar corretamente, sem precisar saber o idioma por fora:
+
+- O adaptador (`app/resume/adapt.py`) escolhe os conectores certos do resumo recomposto ("Experience with" / "Experiencia en" / "Experiência em") a partir de `app/resume/locale.py` — texto do autor, mesmo status de `summary_template`.
+- O `FactualGuard` audita cada idioma contra o **vocabulário do próprio idioma** — um currículo em inglês nunca é comparado contra o vocabulário em português.
+- O PDF e a pré-visualização usam os títulos de seção certos ("Professional Summary" / "Resumen profesional" / "Resumo profissional") e o nome do arquivo muda (`resume-caio-...pdf` / `curriculum-caio-...pdf` / `curriculo-caio-...pdf`).
+
+**Limitações conhecidas desta primeira versão:**
+- As redações de arquétipo (`archetypes.py`, usadas para variar o tom do resumo nas 3 estratégias) só existem em pt-br — em inglês/espanhol, o resumo sempre vem do recompositor dinâmico (`build_adapted_summary`), nunca mistura idioma, só com menos variações de redação disponíveis.
+- Habilidades adicionadas via `/habilidades` são **compartilhadas entre os 3 idiomas e nunca traduzidas automaticamente** — aparecem com o texto exato digitado, em qualquer idioma de saída.
+
 ## Como rodar
 
 ### Backend (FastAPI)
@@ -239,18 +253,18 @@ Gerado com **ReportLab**, nunca como screenshot:
 - sem tabelas, ícones ou imagens
 - sem scores ou metadados internos da IA
 
-Nome do arquivo (regra 15 — curto, sem cargo/score/versão/timestamp): `curriculo-caio-[empresa].pdf`, degradando para `curriculo-caio.pdf` quando não há empresa. Ex.: `curriculo-caio-microsoft.pdf`.
+Nome do arquivo (regra 15 — curto, sem cargo/score/versão/timestamp): `curriculo-caio-[empresa].pdf`, degradando para `curriculo-caio.pdf` quando não há empresa. Ex.: `curriculo-caio-microsoft.pdf`. Varia com o idioma do currículo (`resume-caio-...` em inglês, `curriculum-caio-...` em espanhol — ver "Currículo em outro idioma").
 
 ---
 
 ## Testes
 
 ```bash
-cd backend && pytest        # ~176 testes
+cd backend && pytest        # ~189 testes
 cd frontend && npx tsc --noEmit
 ```
 
-Cobrem: análise da vaga, matching, aliases/taxonomia, proteção contra tecnologias inexistentes, confirmação de gaps (sim/não/não-tenho-certeza e seus efeitos no matching e na versão adaptada), geração das 3 estratégias e sua não-remoção/não-invenção de conteúdo, recomendação entre as 3 versões, validação factual, auto-correção, detecção de arquétipo, redações de resumo (todas passam pelo FactualGuard), imutabilidade do currículo base mesmo com confirmações, reanálise recalculando match+validação+recomendação juntos, geração e estrutura do PDF, nome de arquivo curto, vaga muito longa (>30k caracteres), vaga sem tecnologias, o currículo versão Gupy (parágrafo sem nenhuma palavra fora dos bullets do base, reordenação por relevância, keywords só com habilidades declaradas), as vagas internacionais (normalização e dedup dos coletores com fontes mockadas, classificação de nível/elegibilidade/idioma, filtro de relevância técnica, cache e ações persistidas), e a camada HTTP.
+Cobrem: análise da vaga, matching, aliases/taxonomia, proteção contra tecnologias inexistentes, confirmação de gaps (sim/não/não-tenho-certeza e seus efeitos no matching e na versão adaptada), geração das 3 estratégias e sua não-remoção/não-invenção de conteúdo, recomendação entre as 3 versões, validação factual, auto-correção, detecção de arquétipo, redações de resumo (todas passam pelo FactualGuard), imutabilidade do currículo base mesmo com confirmações, reanálise recalculando match+validação+recomendação juntos, geração e estrutura do PDF, nome de arquivo curto, vaga muito longa (>30k caracteres), vaga sem tecnologias, o currículo versão Gupy (parágrafo sem nenhuma palavra fora dos bullets do base, reordenação por relevância, keywords só com habilidades declaradas), as vagas internacionais (normalização e dedup dos coletores com fontes mockadas, classificação de nível/elegibilidade/idioma, filtro de relevância técnica, cache e ações persistidas), o currículo em outro idioma (consistência estrutural entre os 3 `base_resume*.py`, checagem factual determinística contra o vocabulário do próprio idioma, títulos de seção localizados no PDF, redações de arquétipo restritas a pt-br), e a camada HTTP.
 
 > Duas suítes de `test_ai_factory.py` (`test_provider_padrao_com_chave_e_anthropic`, `test_provider_gemini`) podem falhar neste ambiente por incompatibilidade de versão entre os SDKs `anthropic`/`google-genai` instalados e `httpx` — é um problema de dependências pré-existente, não relacionado à lógica do CV Matcher.
 

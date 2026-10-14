@@ -36,6 +36,7 @@ async def create_focused_version(payload: CreateVersionPayload) -> CreateVersion
             archetype_id=payload.archetype_id,
             summary_option_id=payload.summary_option_id,
             confirmations=payload.to_confirmations(),
+            language=payload.language,
         )
     except Exception:  # noqa: BLE001
         logger.exception("Falha ao criar a versão focada (CV Matcher Novo)")

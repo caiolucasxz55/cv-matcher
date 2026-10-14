@@ -5,7 +5,7 @@ habilidades declaradas e um inventario simples que a propria pessoa deve
 poder manter atualizado sem editar codigo. As adicoes ficam num arquivo JSON
 a parte e sao mescladas com o curriculo base em tempo de leitura — o resto do
 curriculo (bullets, resumo, projetos, experiencia) continua vindo
-exclusivamente do codigo em `base_resume.py`.
+exclusivamente do codigo em `base_resume*.py`.
 
 Aceita qualquer texto, nao so o vocabulario controlado (`app.job.taxonomy`):
 a lista fechada e util como sugestao, mas nao pode travar quem tem uma
@@ -15,6 +15,13 @@ vocabulario, e normalizado para a forma canonica (evita duplicatas como
 termos fora dele entram do jeito que a pessoa escreveu, aparecem no
 curriculo, mas nao sao detectados na descricao de uma vaga — isso e
 explicito na resposta via `recognized`.
+
+As habilidades customizadas sao COMPARTILHADAS entre os 3 idiomas de saida
+(`CvLocale`): guardadas so por `category_id`, nunca traduzidas
+automaticamente — aparecem com o texto exato que a pessoa digitou, em
+qualquer idioma de curriculo escolhido. A tela `/habilidades` sempre edita
+pelo idioma padrao (pt-br); nao ha UI para declarar uma habilidade so em
+ingles/espanhol.
 """
 
 from __future__ import annotations
@@ -26,8 +33,16 @@ from pathlib import Path
 
 from app.job.taxonomy import all_canonical_terms, normalize_term, resolve_canonical
 from app.resume.base_resume import BASE_RESUME
+from app.resume.base_resume_en import BASE_RESUME_EN
+from app.resume.base_resume_es import BASE_RESUME_ES
 from app.resume.evidence import EvidenceIndex, build_evidence_index
-from app.resume.models import Resume
+from app.resume.models import CvLocale, Resume
+
+_BASE_BY_LOCALE: dict[CvLocale, Resume] = {
+    "pt-br": BASE_RESUME,
+    "en": BASE_RESUME_EN,
+    "es": BASE_RESUME_ES,
+}
 
 MAX_TERM_LENGTH = 80
 
@@ -70,23 +85,25 @@ def _save_custom(data: dict[str, tuple[str, ...]]) -> None:
     path.write_text(json.dumps(serializable, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-@lru_cache(maxsize=1)
-def get_base_resume() -> Resume:
-    """Curriculo base + habilidades adicionadas pelo usuario."""
+@lru_cache(maxsize=4)
+def get_base_resume(locale: CvLocale = "pt-br") -> Resume:
+    """Curriculo base (no idioma pedido) + habilidades adicionadas pelo
+    usuario."""
+    base = _BASE_BY_LOCALE[locale]
     custom = _load_custom()
     if not custom:
-        return BASE_RESUME
+        return base
 
     categories = tuple(
         category.model_copy(update={"items": (*category.items, *custom.get(category.id, ()))})
-        for category in BASE_RESUME.skill_categories
+        for category in base.skill_categories
     )
-    return BASE_RESUME.model_copy(update={"skill_categories": categories})
+    return base.model_copy(update={"skill_categories": categories})
 
 
-@lru_cache(maxsize=1)
-def get_base_evidence_index() -> EvidenceIndex:
-    return build_evidence_index(get_base_resume())
+@lru_cache(maxsize=4)
+def get_base_evidence_index(locale: CvLocale = "pt-br") -> EvidenceIndex:
+    return build_evidence_index(get_base_resume(locale))
 
 
 def reset_cache() -> None:

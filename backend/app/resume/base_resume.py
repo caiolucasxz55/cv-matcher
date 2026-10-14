@@ -27,6 +27,7 @@ BASE_RESUME = Resume(
     id="base",
     version="BASE-v1",
     kind="base",
+    locale="pt-br",
     basics=ResumeBasics(
         name="Caio Lucas Silva Gomes",
         headline="Desenvolvedor Full Stack",

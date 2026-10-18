@@ -52,6 +52,15 @@ export default function Home() {
   const [generatingPdf, setGeneratingPdf] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
 
+  // Baixar a mesma vaga/estratégia em outro idioma sem refazer o fluxo
+  // inteiro (ver `handleDownloadInLanguage`).
+  const [downloadingLanguages, setDownloadingLanguages] = useState<
+    Partial<Record<CvLocale, boolean>>
+  >({});
+  const [downloadErrors, setDownloadErrors] = useState<Partial<Record<CvLocale, string | null>>>(
+    {},
+  );
+
   // Vinda da aba "Vagas internacionais" (botão "Gerar CV para esta vaga"):
   // pré-preenche o formulário uma única vez ao montar.
   useEffect(() => {
@@ -110,6 +119,8 @@ export default function Home() {
     setCreating(true);
     setError(null);
     setPdfError(null);
+    setDownloadingLanguages({});
+    setDownloadErrors({});
 
     try {
       const created = await createVersion(jobPayload());
@@ -139,6 +150,34 @@ export default function Home() {
       setPdfError(caught instanceof Error ? caught.message : 'Erro inesperado.');
     } finally {
       setGeneratingPdf(false);
+    }
+  }
+
+  /**
+   * Baixa o PDF desta mesma vaga/estratégia em outro idioma, sem refazer o
+   * fluxo inteiro: busca a versão traduzida com a mesma descrição de vaga
+   * já usada (a análise da vaga fica em cache no backend, então isso é
+   * rápido) e gera o PDF a partir dela.
+   */
+  async function handleDownloadInLanguage(targetLanguage: CvLocale): Promise<void> {
+    setDownloadingLanguages((prev) => ({ ...prev, [targetLanguage]: true }));
+    setDownloadErrors((prev) => ({ ...prev, [targetLanguage]: null }));
+    try {
+      const translated = await createVersion({ ...jobPayload(), language: targetLanguage });
+      const resume = translated[strategy].resume;
+      const blob = await generatePdf({
+        resume,
+        company: company.trim() || undefined,
+        jobTitle: jobTitle.trim() || undefined,
+      });
+      downloadBlob(blob, translated.pdf_filename);
+    } catch (caught) {
+      setDownloadErrors((prev) => ({
+        ...prev,
+        [targetLanguage]: caught instanceof Error ? caught.message : 'Erro inesperado.',
+      }));
+    } finally {
+      setDownloadingLanguages((prev) => ({ ...prev, [targetLanguage]: false }));
     }
   }
 
@@ -346,6 +385,9 @@ export default function Home() {
             onGeneratePdf={handleGeneratePdf}
             generatingPdf={generatingPdf}
             pdfError={pdfError}
+            onDownloadInLanguage={handleDownloadInLanguage}
+            downloadingLanguages={downloadingLanguages}
+            downloadErrors={downloadErrors}
           />
 
           <p className="mt-8 text-center text-xs text-zinc-400">

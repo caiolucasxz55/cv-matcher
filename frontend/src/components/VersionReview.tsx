@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type {
   AdaptationStrategy,
   CreateVersionResponse,
+  CvLocale,
   Resume,
   ResumeSkillCategory,
   Variant,
@@ -27,6 +28,13 @@ const STRATEGY_HINT: Record<AdaptationStrategy, string> = {
   experience_focus: 'Prioriza bullets com resultado concreto já comprovado.',
 };
 
+const ALL_LOCALES: CvLocale[] = ['pt-br', 'en', 'es'];
+const LOCALE_LABEL: Record<CvLocale, string> = {
+  'pt-br': 'Português',
+  en: 'Inglês',
+  es: 'Espanhol',
+};
+
 /**
  * Tela de comparação + revisão: a pessoa compara as 3 versões (regra 9),
  * vê qual é recomendada (regra 10) e só então libera o PDF de uma delas.
@@ -39,6 +47,9 @@ export function VersionReview({
   onGeneratePdf,
   generatingPdf,
   pdfError,
+  onDownloadInLanguage,
+  downloadingLanguages,
+  downloadErrors,
 }: {
   data: CreateVersionResponse;
   baseSummary: string;
@@ -47,6 +58,12 @@ export function VersionReview({
   onGeneratePdf: (resume: Resume) => void;
   generatingPdf: boolean;
   pdfError: string | null;
+  /** Baixa o PDF desta mesma vaga/estratégia em outro idioma, sem refazer o
+   * fluxo inteiro — busca a versão traduzida na hora, a partir da mesma
+   * descrição de vaga já usada aqui. */
+  onDownloadInLanguage: (language: CvLocale) => void;
+  downloadingLanguages: Partial<Record<CvLocale, boolean>>;
+  downloadErrors: Partial<Record<CvLocale, string | null>>;
 }) {
   const variant = data[strategy];
 
@@ -265,6 +282,30 @@ export function VersionReview({
           <p className="mt-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
             {pdfError}
           </p>
+        )}
+
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-zinc-100 pt-3">
+          <span className="text-xs text-zinc-500">Baixar esta mesma versão também em:</span>
+          {ALL_LOCALES.filter((locale) => locale !== effectiveResume.locale).map((locale) => (
+            <Button
+              key={locale}
+              variant="secondary"
+              size="sm"
+              loading={downloadingLanguages[locale]}
+              disabled={hasPendingEdits}
+              onClick={() => onDownloadInLanguage(locale)}
+            >
+              {LOCALE_LABEL[locale]}
+            </Button>
+          ))}
+        </div>
+        {ALL_LOCALES.map(
+          (locale) =>
+            downloadErrors[locale] && (
+              <p key={locale} className="mt-2 text-xs text-rose-700">
+                {LOCALE_LABEL[locale]}: {downloadErrors[locale]}
+              </p>
+            ),
         )}
       </Card>
     </div>

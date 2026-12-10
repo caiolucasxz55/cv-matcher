@@ -61,54 +61,49 @@ BASE_RESUME = Resume(
                 ResumeExperienceBullet(
                     id="exp-inoltra-b1",
                     text=(
-                        "Responsável pelo desenvolvimento completo do frontend de uma das "
-                        "principais soluções da empresa, aprimorando UI/UX, usabilidade e "
-                        "experiência dos usuários desde a estruturação inicial até a evolução "
-                        "contínua do produto."
+                        "Desenvolvi do zero o frontend de uma das principais soluções da empresa, "
+                        "conduzindo a evolução contínua de UI/UX e usabilidade."
                     ),
                     terms=("Frontend", "UI/UX", "Usabilidade"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b2",
                     text=(
-                        "Desenvolvimento e otimização de funcionalidades e regras de negócio "
-                        "no backend com Python/FastAPI, priorizando segurança, performance e "
-                        "confiabilidade."
+                        "Desenvolvi e otimizei funcionalidades e regras de negócio no backend com "
+                        "Python/FastAPI, com foco em segurança, performance e confiabilidade."
                     ),
                     terms=("Backend", "Python", "FastAPI", "Segurança", "Performance"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b3",
                     text=(
-                        "Desenvolvimento de arquitetura RAG (Retrieval-Augmented Generation) "
-                        "integrada a chatbots e modelos de IA, reduzindo significativamente o "
-                        "consumo e custo de tokens da principal solução da empresa."
+                        "Desenvolvi uma arquitetura RAG (Retrieval-Augmented Generation) integrada "
+                        "a chatbots e LLMs, reduzindo significativamente o consumo e o custo de "
+                        "tokens do produto principal."
                     ),
                     terms=("RAG", "Chatbots", "LLMs", "Machine Learning", "Arquitetura de Software"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b4",
                     text=(
-                        "Integração de tecnologia comercial de Eye Tracking à plataforma, "
-                        "adicionando uma funcionalidade inovadora e diferencial ao produto."
+                        "Integrei uma tecnologia comercial de Eye Tracking à plataforma, "
+                        "adicionando uma funcionalidade diferencial ao produto."
                     ),
                     terms=("Eye Tracking", "Integração de APIs"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b5",
                     text=(
-                        "Contribuição na evolução dos processos de CI/CD, aumentando a "
-                        "segurança, padronização e confiabilidade do fluxo de desenvolvimento "
-                        "e entrega em equipe."
+                        "Aprimorei, junto ao time, o processo de CI/CD, tornando a entrega mais "
+                        "segura, padronizada e confiável."
                     ),
                     terms=("CI/CD", "DevOps", "Segurança"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b6",
                     text=(
-                        "Implementação e self-hosting da solução de IA/RAG na Microsoft Azure, "
-                        "atuando na infraestrutura e nos requisitos de DevOps, segurança e "
-                        "deployment necessários para sua operação."
+                        "Implantei e fiz o self-hosting da solução de IA/RAG na Microsoft Azure, "
+                        "cuidando de infraestrutura, DevOps, segurança e deploy."
                     ),
                     terms=("Azure", "Self-hosting", "DevOps", "RAG", "Segurança", "Cloud"),
                 ),

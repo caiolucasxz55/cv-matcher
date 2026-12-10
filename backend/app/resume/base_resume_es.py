@@ -71,57 +71,49 @@ BASE_RESUME_ES = Resume(
                 ResumeExperienceBullet(
                     id="exp-inoltra-b1",
                     text=(
-                        "Responsable del desarrollo completo del frontend de una de las "
-                        "principales soluciones de la empresa, mejorando la UI/UX, la "
-                        "usabilidad y la experiencia de los usuarios desde la "
-                        "estructuración inicial hasta la evolución continua del producto."
+                        "Desarrollé desde cero el frontend de una de las principales soluciones de "
+                        "la empresa, impulsando la evolución continua de su UI/UX y usabilidad."
                     ),
                     terms=("Frontend", "UI/UX", "Usabilidade"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b2",
                     text=(
-                        "Desarrollo y optimización de funcionalidades y reglas de "
-                        "negocio en el backend con Python/FastAPI, priorizando la "
-                        "seguridad, el rendimiento y la confiabilidad."
+                        "Desarrollé y optimicé funcionalidades y reglas de negocio en el backend "
+                        "con Python/FastAPI, con foco en seguridad, rendimiento y confiabilidad."
                     ),
                     terms=("Backend", "Python", "FastAPI", "Segurança", "Performance"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b3",
                     text=(
-                        "Desarrollo de arquitectura RAG (Retrieval-Augmented Generation) "
-                        "integrada con chatbots y modelos de IA, reduciendo "
-                        "significativamente el consumo y el costo de tokens de la "
-                        "principal solución de la empresa."
+                        "Desarrollé una arquitectura RAG (Retrieval-Augmented Generation) integrada"
+                        " con chatbots y LLMs, reduciendo significativamente el consumo y el costo "
+                        "de tokens del producto principal."
                     ),
                     terms=("RAG", "Chatbots", "LLMs", "Machine Learning", "Arquitetura de Software"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b4",
                     text=(
-                        "Integración de tecnología comercial de Eye Tracking a la "
-                        "plataforma, añadiendo una funcionalidad innovadora y "
-                        "diferencial al producto."
+                        "Integré una tecnología comercial de Eye Tracking a la plataforma, "
+                        "añadiendo una funcionalidad diferencial al producto."
                     ),
                     terms=("Eye Tracking", "Integração de APIs"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b5",
                     text=(
-                        "Contribución en la evolución de los procesos de CI/CD, "
-                        "aumentando la seguridad, la estandarización y la "
-                        "confiabilidad del flujo de desarrollo y entrega en equipo."
+                        "Mejoré, junto al equipo, el proceso de CI/CD, haciendo la entrega más "
+                        "segura, estandarizada y confiable."
                     ),
                     terms=("CI/CD", "DevOps", "Segurança"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b6",
                     text=(
-                        "Implementación y self-hosting de la solución de IA/RAG en "
-                        "Microsoft Azure, trabajando en la infraestructura y en los "
-                        "requisitos de DevOps, seguridad y despliegue necesarios para "
-                        "su operación."
+                        "Implementé y realicé el self-hosting de la solución de IA/RAG en Microsoft"
+                        " Azure, a cargo de la infraestructura, DevOps, seguridad y despliegue."
                     ),
                     terms=("Azure", "Self-hosting", "DevOps", "RAG", "Segurança", "Cloud"),
                 ),

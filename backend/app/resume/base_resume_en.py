@@ -70,56 +70,49 @@ BASE_RESUME_EN = Resume(
                 ResumeExperienceBullet(
                     id="exp-inoltra-b1",
                     text=(
-                        "Responsible for the complete frontend development of one of the "
-                        "company's main solutions, improving UI/UX, usability and user "
-                        "experience from initial structuring through the product's "
-                        "continuous evolution."
+                        "Built the frontend of one of the company's main products from the ground "
+                        "up, driving the continuous evolution of its UI/UX and usability."
                     ),
                     terms=("Frontend", "UI/UX", "Usabilidade"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b2",
                     text=(
-                        "Development and optimization of features and business rules in "
-                        "the backend with Python/FastAPI, prioritizing security, "
-                        "performance and reliability."
+                        "Developed and optimized features and business rules in the Python/FastAPI "
+                        "backend, focusing on security, performance and reliability."
                     ),
                     terms=("Backend", "Python", "FastAPI", "Segurança", "Performance"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b3",
                     text=(
-                        "Development of RAG (Retrieval-Augmented Generation) architecture "
-                        "integrated with chatbots and AI models, significantly reducing "
-                        "token consumption and cost for the company's main solution."
+                        "Developed a RAG (Retrieval-Augmented Generation) architecture integrated "
+                        "with chatbots and LLMs, significantly reducing token consumption and cost "
+                        "for the main product."
                     ),
                     terms=("RAG", "Chatbots", "LLMs", "Machine Learning", "Arquitetura de Software"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b4",
                     text=(
-                        "Integration of commercial Eye Tracking technology into the "
-                        "platform, adding an innovative, differentiating feature to the "
-                        "product."
+                        "Integrated a commercial Eye Tracking technology into the platform, adding "
+                        "a differentiating feature to the product."
                     ),
                     terms=("Eye Tracking", "Integração de APIs"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b5",
                     text=(
-                        "Contributed to the evolution of CI/CD processes, increasing "
-                        "security, standardization and reliability of the team's "
-                        "development and delivery workflow."
+                        "Improved the team's CI/CD process alongside my teammates, making delivery "
+                        "more secure, standardized and reliable."
                     ),
                     terms=("CI/CD", "DevOps", "Segurança"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b6",
                     text=(
-                        "Implementation and self-hosting of the AI/RAG solution on "
-                        "Microsoft Azure, working on the infrastructure and on the "
-                        "DevOps, security and deployment requirements needed for its "
-                        "operation."
+                        "Deployed and self-hosted the AI/RAG solution on Microsoft Azure, handling "
+                        "infrastructure, DevOps, security and deployment."
                     ),
                     terms=("Azure", "Self-hosting", "DevOps", "RAG", "Segurança", "Cloud"),
                 ),

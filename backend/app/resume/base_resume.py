@@ -61,10 +61,11 @@ BASE_RESUME = Resume(
                 ResumeExperienceBullet(
                     id="exp-inoltra-b1",
                     text=(
-                        "Desenvolvi do zero o frontend de uma das principais soluções da empresa, "
-                        "conduzindo a evolução contínua de UI/UX e usabilidade."
+                        "Desenvolvi do zero, com Next.js e TypeScript, o frontend de uma das "
+                        "principais plataformas de pesquisa e análise da empresa, evoluindo "
+                        "continuamente UI/UX e usabilidade."
                     ),
-                    terms=("Frontend", "UI/UX", "Usabilidade"),
+                    terms=("Frontend", "Next.js", "React", "TypeScript", "UI/UX", "Usabilidade"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b2",
@@ -79,25 +80,25 @@ BASE_RESUME = Resume(
                     text=(
                         "Desenvolvi uma arquitetura RAG (Retrieval-Augmented Generation) integrada "
                         "a chatbots e LLMs, reduzindo significativamente o consumo e o custo de "
-                        "tokens do produto principal."
+                        "tokens da plataforma principal da empresa."
                     ),
                     terms=("RAG", "Chatbots", "LLMs", "Machine Learning", "Arquitetura de Software"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b4",
                     text=(
-                        "Integrei uma tecnologia comercial de Eye Tracking à plataforma, "
-                        "adicionando uma funcionalidade diferencial ao produto."
+                        "Integrei uma tecnologia comercial de Eye Tracking à plataforma, permitindo "
+                        "gerar mapas de calor e análises de UX a partir do olhar dos usuários."
                     ),
-                    terms=("Eye Tracking", "Integração de APIs"),
+                    terms=("Eye Tracking", "Integração de APIs", "UI/UX"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b5",
                     text=(
-                        "Aprimorei, junto ao time, o processo de CI/CD, tornando a entrega mais "
-                        "segura, padronizada e confiável."
+                        "Aprimorei, junto ao time, os pipelines de CI/CD com GitHub Actions, "
+                        "padronizando e tornando mais seguro o fluxo de entrega."
                     ),
-                    terms=("CI/CD", "DevOps", "Segurança"),
+                    terms=("CI/CD", "GitHub Actions", "DevOps", "Segurança"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b6",

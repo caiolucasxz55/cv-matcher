@@ -71,10 +71,11 @@ BASE_RESUME_ES = Resume(
                 ResumeExperienceBullet(
                     id="exp-inoltra-b1",
                     text=(
-                        "Desarrollé desde cero el frontend de una de las principales soluciones de "
-                        "la empresa, impulsando la evolución continua de su UI/UX y usabilidad."
+                        "Desarrollé desde cero, con Next.js y TypeScript, el frontend de una de las "
+                        "principales plataformas de investigación y análisis de la empresa, "
+                        "mejorando continuamente su UI/UX y usabilidad."
                     ),
-                    terms=("Frontend", "UI/UX", "Usabilidade"),
+                    terms=("Frontend", "Next.js", "React", "TypeScript", "UI/UX", "Usabilidade"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b2",
@@ -87,9 +88,9 @@ BASE_RESUME_ES = Resume(
                 ResumeExperienceBullet(
                     id="exp-inoltra-b3",
                     text=(
-                        "Desarrollé una arquitectura RAG (Retrieval-Augmented Generation) integrada"
-                        " con chatbots y LLMs, reduciendo significativamente el consumo y el costo "
-                        "de tokens del producto principal."
+                        "Desarrollé una arquitectura RAG (Retrieval-Augmented Generation) integrada "
+                        "con chatbots y LLMs, reduciendo significativamente el consumo y el costo "
+                        "de tokens de la plataforma principal de la empresa."
                     ),
                     terms=("RAG", "Chatbots", "LLMs", "Machine Learning", "Arquitetura de Software"),
                 ),
@@ -97,23 +98,24 @@ BASE_RESUME_ES = Resume(
                     id="exp-inoltra-b4",
                     text=(
                         "Integré una tecnología comercial de Eye Tracking a la plataforma, "
-                        "añadiendo una funcionalidad diferencial al producto."
+                        "permitiendo generar mapas de calor y análisis de UX a partir de la mirada "
+                        "de los usuarios."
                     ),
-                    terms=("Eye Tracking", "Integração de APIs"),
+                    terms=("Eye Tracking", "Integração de APIs", "UI/UX"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b5",
                     text=(
-                        "Mejoré, junto al equipo, el proceso de CI/CD, haciendo la entrega más "
-                        "segura, estandarizada y confiable."
+                        "Mejoré, junto al equipo, los pipelines de CI/CD con GitHub Actions, "
+                        "estandarizando y haciendo más seguro el flujo de entrega."
                     ),
-                    terms=("CI/CD", "DevOps", "Segurança"),
+                    terms=("CI/CD", "GitHub Actions", "DevOps", "Segurança"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b6",
                     text=(
-                        "Implementé y realicé el self-hosting de la solución de IA/RAG en Microsoft"
-                        " Azure, a cargo de la infraestructura, DevOps, seguridad y despliegue."
+                        "Implementé y realicé el self-hosting de la solución de IA/RAG en Microsoft "
+                        "Azure, a cargo de la infraestructura, DevOps, seguridad y despliegue."
                     ),
                     terms=("Azure", "Self-hosting", "DevOps", "RAG", "Segurança", "Cloud"),
                 ),

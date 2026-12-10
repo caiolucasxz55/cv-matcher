@@ -113,30 +113,49 @@ BASE_RESUME = Resume(
     ),
     projects=(
         ResumeProject(
-            id="proj-smart-guide",
-            name="Smart Guide — Planejador de Rotas do Metrô de São Paulo",
+            id="proj-bank-recon",
+            name="Bank Reconciliation — Conciliação Bancária e Detecção de Anomalias",
             description=(
-                "Aplicação web interativa que facilita o planejamento de rotas no sistema "
-                "metroviário de São Paulo. Com foco em acessibilidade e usabilidade, permite "
-                "visualizar estações, calcular rotas eficientes, salvar trajetos favoritos e "
-                "consultar informações detalhadas de cada estação."
+                "Plataforma full stack que concilia extratos bancários (OFX/CSV) com notas "
+                "fiscais (NF-e) e ranqueia transações incomuns para revisão de um analista."
             ),
-            terms=("Frontend", "Usabilidade", "Acessibilidade"),
+            terms=("Backend", "Frontend", "Machine Learning", "Python", "FastAPI", "Next.js"),
             bullets=(
                 ResumeProjectBullet(
-                    id="proj-smart-guide-b1",
-                    text="Frontend desenvolvido em React e Next.js, com JavaScript.",
-                    terms=("React", "Next.js", "JavaScript", "Frontend"),
+                    id="proj-bank-recon-b1",
+                    text=(
+                        "Criei um motor de conciliação em 3 camadas (exata, tolerante e várias "
+                        "notas por pagamento), com 99,7% de acerto sobre um gabarito de 608 "
+                        "transações sintéticas."
+                    ),
+                    terms=("Python", "Backend", "Arquitetura de Software"),
                 ),
                 ResumeProjectBullet(
-                    id="proj-smart-guide-b2",
-                    text="Backend em Java com Spring Boot.",
-                    terms=("Java", "Spring Boot", "Backend"),
+                    id="proj-bank-recon-b2",
+                    text=(
+                        "Implementei detecção de anomalias com Isolation Forest (scikit-learn) e "
+                        "motivos explicáveis, priorizando casos suspeitos com precisão ~10x maior "
+                        "que uma amostra aleatória."
+                    ),
+                    terms=("Machine Learning", "Python"),
                 ),
                 ResumeProjectBullet(
-                    id="proj-smart-guide-b3",
-                    text="Código versionado com Git.",
-                    terms=("Git",),
+                    id="proj-bank-recon-b3",
+                    text=(
+                        "Desenvolvi a API REST em FastAPI com PostgreSQL e migrações Alembic, e a "
+                        "interface em Next.js/TypeScript para importar arquivos e aprovar ou "
+                        "rejeitar sugestões."
+                    ),
+                    terms=("FastAPI", "REST APIs", "PostgreSQL", "Next.js", "TypeScript", "Backend", "Frontend"),
+                ),
+                ResumeProjectBullet(
+                    id="proj-bank-recon-b4",
+                    text=(
+                        "Garanti a qualidade com mais de 330 testes automatizados (pytest e Vitest) "
+                        "e CI no GitHub Actions que valida lint, build e o ambiente em Docker "
+                        "Compose."
+                    ),
+                    terms=("Testes", "GitHub Actions", "CI/CD", "Docker"),
                 ),
             ),
         ),

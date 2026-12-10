@@ -216,22 +216,33 @@ BASE_RESUME_EN = Resume(
     ),
     courses=(
         ResumeCourse(
-            id="course-azure",
-            name="Azure Cloud: server and database setup",
-            terms=("Azure", "Cloud"),
+            id="course-java-spring",
+            name="Backend Development with Java and Spring Boot",
+            terms=("Java", "Spring Boot", "Backend"),
         ),
-        ResumeCourse(id="course-react-ts", name="React + TypeScript", terms=("React", "TypeScript")),
-        ResumeCourse(id="course-node-n8n", name="Node.js and N8N", terms=("Node.js", "N8N")),
-        ResumeCourse(id="course-python-ia", name="Python + AI", terms=("Python", "Machine Learning")),
         ResumeCourse(
-            id="course-js-ts",
-            name="JavaScript and TypeScript",
-            terms=("JavaScript", "TypeScript"),
+            id="course-react-ts",
+            name="Web Development with React and TypeScript",
+            terms=("React", "TypeScript", "Frontend"),
+        ),
+        ResumeCourse(
+            id="course-node-api",
+            name="API Development with Node.js",
+            terms=("Node.js", "REST APIs", "Backend"),
+        ),
+        ResumeCourse(
+            id="course-python-ia",
+            name="Python for Artificial Intelligence",
+            terms=("Python", "Machine Learning"),
+        ),
+        ResumeCourse(
+            id="course-azure",
+            name="Cloud Computing Fundamentals with Microsoft Azure",
+            terms=("Azure", "Cloud"),
         ),
     ),
     languages=(
         ResumeLanguage(name="English", level="Advanced"),
-        ResumeLanguage(name="Spanish", level="Intermediate"),
     ),
     # Fragmentos aprovados para recomposicao do resumo — traducao do
     # summary_template original. Todo texto abaixo e derivado diretamente do

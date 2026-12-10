@@ -205,22 +205,33 @@ BASE_RESUME = Resume(
     ),
     courses=(
         ResumeCourse(
-            id="course-azure",
-            name="Azure Cloud: criação de servidor e banco de dados",
-            terms=("Azure", "Cloud"),
+            id="course-java-spring",
+            name="Desenvolvimento Backend com Java e Spring Boot",
+            terms=("Java", "Spring Boot", "Backend"),
         ),
-        ResumeCourse(id="course-react-ts", name="React + TypeScript", terms=("React", "TypeScript")),
-        ResumeCourse(id="course-node-n8n", name="Node.js e N8N", terms=("Node.js", "N8N")),
-        ResumeCourse(id="course-python-ia", name="Python + IA", terms=("Python", "Machine Learning")),
         ResumeCourse(
-            id="course-js-ts",
-            name="JavaScript e TypeScript",
-            terms=("JavaScript", "TypeScript"),
+            id="course-react-ts",
+            name="Desenvolvimento Web com React e TypeScript",
+            terms=("React", "TypeScript", "Frontend"),
+        ),
+        ResumeCourse(
+            id="course-node-api",
+            name="Desenvolvimento de APIs com Node.js",
+            terms=("Node.js", "REST APIs", "Backend"),
+        ),
+        ResumeCourse(
+            id="course-python-ia",
+            name="Python aplicado à Inteligência Artificial",
+            terms=("Python", "Machine Learning"),
+        ),
+        ResumeCourse(
+            id="course-azure",
+            name="Fundamentos de Cloud Computing com Microsoft Azure",
+            terms=("Azure", "Cloud"),
         ),
     ),
     languages=(
         ResumeLanguage(name="Inglês", level="Avançado"),
-        ResumeLanguage(name="Espanhol", level="Intermediário"),
     ),
     # Fragmentos aprovados para recomposicao do resumo. Todo texto abaixo e
     # derivado diretamente do resumo profissional do curriculo base.

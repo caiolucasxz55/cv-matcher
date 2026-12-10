@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 from app.resume.adapt import reset_version_counter
+from app.resume.base_resume import BASE_RESUME
 from app.versions import clear_versions
 from tests.fixtures import BACKEND_PYTHON_JOB, FRONTEND_REACT_JOB
 
@@ -47,9 +48,7 @@ class TestAnalyze:
     def test_nao_adapta_nada(self):
         payload = client.post("/api/analyze", json={"description": FRONTEND_REACT_JOB}).json()
         # O resumo exibido é o do currículo base, sem ênfase aplicada.
-        assert payload["base_resume"]["summary"].startswith(
-            "Desenvolvedor Full Stack com experiência no desenvolvimento e evolução"
-        )
+        assert payload["base_resume"]["summary"] == BASE_RESUME.summary
 
     def test_traz_recomendacao_e_ranking_de_arquetipos(self):
         payload = client.post("/api/analyze", json={"description": FRONTEND_REACT_JOB}).json()

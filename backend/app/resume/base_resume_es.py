@@ -52,12 +52,12 @@ BASE_RESUME_ES = Resume(
         ),
     ),
     summary=(
-        "Desarrollador Full Stack con experiencia en el desarrollo y evolución de "
-        "aplicaciones web utilizando Python, FastAPI, Next.js y TypeScript. "
-        "Experiencia en el desarrollo de APIs REST, integración de soluciones de "
-        "Inteligencia Artificial y Machine Learning, CI/CD y Cloud Computing. "
-        "Enfoque en seguridad, rendimiento, escalabilidad y buenas prácticas de "
-        "ingeniería de software."
+        "Desarrollador Full Stack con experiencia en Python/FastAPI y "
+        "Next.js/TypeScript, que actúa desde el frontend hasta la infraestructura "
+        "en la nube. En Inoltra-Tech, desarrollé e implementé en Microsoft Azure "
+        "una arquitectura RAG que redujo en cerca de un 70% el costo de tokens de "
+        "LLMs. En proyectos personales, aplico machine learning a problemas de "
+        "negocio, como la conciliación bancaria y la detección de anomalías."
     ),
     experience=(
         ResumeExperience(
@@ -71,8 +71,8 @@ BASE_RESUME_ES = Resume(
                 ResumeExperienceBullet(
                     id="exp-inoltra-b1",
                     text=(
-                        "Desarrollé desde cero, con Next.js y TypeScript, el frontend de una de las "
-                        "principales plataformas de investigación y análisis de la empresa, "
+                        "Desarrollé desde cero, con Next.js y TypeScript, el frontend de una "
+                        "plataforma de investigación y análisis utilizada por cientos de usuarios, "
                         "mejorando continuamente su UI/UX y usabilidad."
                     ),
                     terms=("Frontend", "Next.js", "React", "TypeScript", "UI/UX", "Usabilidade"),
@@ -88,9 +88,9 @@ BASE_RESUME_ES = Resume(
                 ResumeExperienceBullet(
                     id="exp-inoltra-b3",
                     text=(
-                        "Desarrollé una arquitectura RAG (Retrieval-Augmented Generation) integrada "
-                        "con chatbots y LLMs, reduciendo significativamente el consumo y el costo "
-                        "de tokens de la plataforma principal de la empresa."
+                        "Reduje en cerca de un 70% el consumo y el costo de tokens de la plataforma "
+                        "principal de la empresa al desarrollar una arquitectura RAG (Retrieval- "
+                        "Augmented Generation) integrada con chatbots y LLMs."
                     ),
                     terms=("RAG", "Chatbots", "LLMs", "Machine Learning", "Arquitetura de Software"),
                 ),
@@ -107,7 +107,7 @@ BASE_RESUME_ES = Resume(
                     id="exp-inoltra-b5",
                     text=(
                         "Mejoré, junto al equipo, los pipelines de CI/CD con GitHub Actions, "
-                        "estandarizando y haciendo más seguro el flujo de entrega."
+                        "estandarizando el flujo de entrega y reduciendo fallas en producción."
                     ),
                     terms=("CI/CD", "GitHub Actions", "DevOps", "Segurança"),
                 ),
@@ -262,32 +262,50 @@ BASE_RESUME_ES = Resume(
     ),
     # Fragmentos aprobados para recomposicion del resumen — traduccion del
     # summary_template original. Todo el texto de abajo deriva directamente
-    # del resumen profesional de arriba.
+    # del resumen profesional y de las experiencias/proyectos de arriba.
     summary_template=ResumeSummaryTemplate(
         role="Desarrollador Full Stack",
-        opening="con experiencia en el desarrollo y evolución de aplicaciones web utilizando",
+        opening="que actúa desde el frontend hasta la infraestructura en la nube con",
         capabilities=(
             SummaryFragment(
-                id="cap-apis",
-                text="desarrollo de APIs REST",
-                terms=("REST APIs", "Backend"),
-            ),
-            SummaryFragment(
                 id="cap-ia",
-                text="integración de soluciones de Inteligencia Artificial y Machine Learning",
+                text="arquitectura RAG para LLMs que redujo en cerca de un 70% el costo de tokens",
                 terms=("Machine Learning", "LLMs", "RAG", "Chatbots"),
             ),
-            SummaryFragment(id="cap-cicd", text="CI/CD", terms=("CI/CD", "DevOps")),
-            SummaryFragment(id="cap-cloud", text="Cloud Computing", terms=("Cloud", "Azure", "AWS")),
             SummaryFragment(
                 id="cap-frontend",
-                text="construcción de interfaces con enfoque en UI/UX y usabilidad",
+                text="frontend desarrollado desde cero con enfoque en UI/UX",
                 terms=("Frontend", "UI/UX", "Usabilidade", "React", "Next.js"),
             ),
             SummaryFragment(
+                id="cap-apis",
+                text="APIs REST para reglas de negocio en el backend",
+                terms=("REST APIs", "Backend"),
+            ),
+            SummaryFragment(
+                id="cap-cicd",
+                text="pipelines de CI/CD con GitHub Actions",
+                terms=("CI/CD", "DevOps", "GitHub Actions"),
+            ),
+            SummaryFragment(
                 id="cap-infra",
-                text="infraestructura y self-hosting de aplicaciones en la nube",
+                text="self-hosting de una solución de IA en Microsoft Azure",
                 terms=("Self-hosting", "Azure", "DevOps", "Docker"),
+            ),
+            SummaryFragment(
+                id="cap-cloud",
+                text="Cloud Computing en Microsoft Azure",
+                terms=("Cloud", "Azure", "AWS"),
+            ),
+            SummaryFragment(
+                id="cap-ml",
+                text="machine learning aplicado a la detección de anomalías financieras",
+                terms=("Machine Learning",),
+            ),
+            SummaryFragment(
+                id="cap-testes",
+                text="pruebas automatizadas (pytest/Vitest)",
+                terms=("Testes",),
             ),
         ),
         focus=(
@@ -301,10 +319,9 @@ BASE_RESUME_ES = Resume(
             ),
         ),
         fallback=(
-            "Desarrollador Full Stack con experiencia en el desarrollo y evolución "
-            "de aplicaciones web, trabajando en frontend y backend con enfoque en "
-            "seguridad, rendimiento, escalabilidad y buenas prácticas de "
-            "ingeniería de software."
+            "Desarrollador Full Stack que actúa desde el frontend hasta la "
+            "infraestructura en la nube, con experiencia en arquitectura RAG, pipelines "
+            "de CI/CD y machine learning aplicado a problemas de negocio."
         ),
     ),
 )

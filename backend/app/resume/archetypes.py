@@ -64,11 +64,10 @@ ARCHETYPES: tuple[Archetype, ...] = (
                 id="frontend-conciso",
                 label="Conciso",
                 template=(
-                    "Desenvolvedor Full Stack com experiência no desenvolvimento completo do "
-                    "frontend de aplicações web, utilizando {techs}. Atuação em UI/UX, "
-                    "usabilidade e experiência dos usuários, desde a estruturação inicial até "
-                    "a evolução contínua do produto. Foco em performance, escalabilidade e "
-                    "boas práticas de engenharia de software."
+                    "Desenvolvedor Full Stack com foco em frontend, utilizando {techs}. Na "
+                    "Inoltra-Tech, desenvolvi do zero o frontend de uma plataforma de pesquisa "
+                    "e análise usada por centenas de usuários e integrei Eye Tracking para "
+                    "gerar mapas de calor e análises de UX."
                 ),
                 required_terms=("Frontend", "UI/UX", "Usabilidade"),
             ),
@@ -76,11 +75,10 @@ ARCHETYPES: tuple[Archetype, ...] = (
                 id="frontend-completo",
                 label="Completo",
                 template=(
-                    "Desenvolvedor Full Stack responsável pelo desenvolvimento completo do "
-                    "frontend de uma das principais soluções da empresa, utilizando {techs}. "
-                    "Experiência em UI/UX, usabilidade e integração de APIs REST, com atuação "
-                    "também no backend com Python e FastAPI. Foco em performance, segurança e "
-                    "boas práticas de engenharia de software."
+                    "Desenvolvedor Full Stack com foco em frontend, utilizando {techs}. "
+                    "Desenvolvi do zero o frontend de uma plataforma de pesquisa e análise "
+                    "usada por centenas de usuários e atuo também no backend com APIs REST em "
+                    "Python/FastAPI."
                 ),
                 required_terms=("Frontend", "UI/UX", "REST APIs", "Python", "FastAPI"),
             ),
@@ -113,11 +111,10 @@ ARCHETYPES: tuple[Archetype, ...] = (
                 id="backend-conciso",
                 label="Conciso",
                 template=(
-                    "Desenvolvedor Full Stack com experiência no desenvolvimento e evolução de "
-                    "aplicações web utilizando {techs}. Experiência em desenvolvimento de APIs "
-                    "REST, regras de negócio e integração de soluções de Inteligência "
-                    "Artificial e Machine Learning. Atuação com foco em segurança, performance, "
-                    "escalabilidade e boas práticas de engenharia de software."
+                    "Desenvolvedor Full Stack com foco em backend, utilizando {techs}. "
+                    "Desenvolvo APIs REST e regras de negócio e, em projeto próprio, criei um "
+                    "motor de conciliação bancária com 99,7% de acerto em dados sintéticos e "
+                    "detecção de anomalias com machine learning."
                 ),
                 required_terms=("Backend", "Python", "FastAPI", "REST APIs"),
             ),
@@ -125,10 +122,10 @@ ARCHETYPES: tuple[Archetype, ...] = (
                 id="backend-infra",
                 label="Com ênfase em entrega",
                 template=(
-                    "Desenvolvedor Full Stack com atuação em backend utilizando {techs}, no "
-                    "desenvolvimento e otimização de funcionalidades e regras de negócio. "
-                    "Experiência em APIs REST, CI/CD e Cloud Computing, priorizando segurança, "
-                    "performance e confiabilidade."
+                    "Desenvolvedor Full Stack com foco em backend, utilizando {techs}. "
+                    "Desenvolvi e otimizei funcionalidades e regras de negócio, aprimorei "
+                    "pipelines de CI/CD com GitHub Actions e implantei uma solução de IA na "
+                    "Microsoft Azure."
                 ),
                 required_terms=("Backend", "Python", "FastAPI", "CI/CD", "Cloud"),
             ),
@@ -156,11 +153,10 @@ ARCHETYPES: tuple[Archetype, ...] = (
                 id="fullstack-padrao",
                 label="Padrão",
                 template=(
-                    "Desenvolvedor Full Stack com experiência no desenvolvimento e evolução de "
-                    "aplicações web utilizando {techs}. Experiência em desenvolvimento de APIs "
-                    "REST, integração de soluções de Inteligência Artificial e Machine "
-                    "Learning, CI/CD e Cloud Computing. Atuação com foco em segurança, "
-                    "performance, escalabilidade e boas práticas de engenharia de software."
+                    "Desenvolvedor Full Stack atuando do frontend à infraestrutura em nuvem, "
+                    "utilizando {techs}. Na Inoltra-Tech, desenvolvi do zero o frontend de uma "
+                    "plataforma usada por centenas de usuários e uma arquitetura RAG que "
+                    "reduziu em cerca de 70% o custo com tokens de LLMs."
                 ),
                 required_terms=("Frontend", "Backend", "REST APIs"),
             ),
@@ -168,11 +164,10 @@ ARCHETYPES: tuple[Archetype, ...] = (
                 id="fullstack-ponta-a-ponta",
                 label="Ponta a ponta",
                 template=(
-                    "Desenvolvedor Full Stack com atuação de ponta a ponta em aplicações web, "
-                    "do frontend à infraestrutura, utilizando {techs}. Experiência em UI/UX, "
-                    "APIs REST, integração de modelos de IA, CI/CD e Cloud Computing. Foco em "
-                    "segurança, performance, escalabilidade e boas práticas de engenharia de "
-                    "software."
+                    "Desenvolvedor Full Stack com atuação de ponta a ponta, do frontend à "
+                    "infraestrutura, utilizando {techs}. Experiência com UI/UX, APIs REST, "
+                    "integração de LLMs, pipelines de CI/CD com GitHub Actions e self-hosting "
+                    "na Microsoft Azure."
                 ),
                 required_terms=("Frontend", "Backend", "UI/UX", "Cloud", "CI/CD"),
             ),
@@ -204,11 +199,10 @@ ARCHETYPES: tuple[Archetype, ...] = (
                 id="devops-conciso",
                 label="Conciso",
                 template=(
-                    "Desenvolvedor Full Stack com experiência em Cloud Computing e DevOps, "
-                    "utilizando {techs}. Atuação na implementação e self-hosting de soluções em "
-                    "nuvem, na evolução de processos de CI/CD e nos requisitos de "
-                    "infraestrutura, segurança e deployment. Foco em confiabilidade, "
-                    "padronização e boas práticas de engenharia de software."
+                    "Desenvolvedor Full Stack com experiência em Cloud e DevOps, utilizando "
+                    "{techs}. Implantei e fiz o self-hosting de uma solução de IA na Microsoft "
+                    "Azure e aprimorei pipelines de CI/CD com GitHub Actions, reduzindo falhas "
+                    "em produção."
                 ),
                 required_terms=("Azure", "CI/CD", "Self-hosting", "DevOps"),
             ),
@@ -216,10 +210,10 @@ ARCHETYPES: tuple[Archetype, ...] = (
                 id="devops-infra",
                 label="Ênfase em infraestrutura",
                 template=(
-                    "Desenvolvedor Full Stack com atuação em infraestrutura e DevOps utilizando "
-                    "{techs}. Experiência em self-hosting de solução de IA em nuvem, "
-                    "containerização e evolução de pipelines de CI/CD, aumentando segurança, "
-                    "padronização e confiabilidade do fluxo de desenvolvimento e entrega."
+                    "Desenvolvedor Full Stack com atuação em infraestrutura e DevOps, "
+                    "utilizando {techs}. Fiz o self-hosting de uma solução de IA/RAG na "
+                    "Microsoft Azure e mantenho projetos com Docker Compose e CI no GitHub "
+                    "Actions validando lint, testes e build."
                 ),
                 required_terms=("Azure", "Docker", "CI/CD", "Self-hosting", "RAG"),
             ),
@@ -247,11 +241,10 @@ ARCHETYPES: tuple[Archetype, ...] = (
                 id="ai-conciso",
                 label="Conciso",
                 template=(
-                    "Desenvolvedor Full Stack com experiência em integração de soluções de "
-                    "Inteligência Artificial e Machine Learning, utilizando {techs}. Atuação no "
-                    "desenvolvimento de arquitetura RAG integrada a chatbots e modelos de IA, "
-                    "reduzindo o consumo e custo de tokens. Foco em segurança, performance e "
-                    "boas práticas de engenharia de software."
+                    "Desenvolvedor Full Stack com foco em IA aplicada, utilizando {techs}. "
+                    "Desenvolvi uma arquitetura RAG integrada a chatbots e LLMs que reduziu em "
+                    "cerca de 70% o custo de tokens e, em projeto próprio, apliquei Isolation "
+                    "Forest à detecção de anomalias financeiras."
                 ),
                 required_terms=("RAG", "Chatbots", "LLMs", "Machine Learning"),
             ),
@@ -259,10 +252,10 @@ ARCHETYPES: tuple[Archetype, ...] = (
                 id="ai-aplicada",
                 label="IA aplicada + infraestrutura",
                 template=(
-                    "Desenvolvedor Full Stack com atuação em IA aplicada utilizando {techs}. "
-                    "Experiência em arquitetura RAG, chatbots e integração de modelos, além do "
-                    "self-hosting da solução de IA na Microsoft Azure, atuando nos requisitos "
-                    "de DevOps, segurança e deployment necessários para sua operação."
+                    "Desenvolvedor Full Stack com foco em IA aplicada, utilizando {techs}. "
+                    "Desenvolvi uma arquitetura RAG integrada a chatbots e LLMs e fiz seu self- "
+                    "hosting na Microsoft Azure, cuidando de infraestrutura, DevOps, segurança "
+                    "e deploy."
                 ),
                 required_terms=("RAG", "Chatbots", "Azure", "Self-hosting", "DevOps"),
             ),

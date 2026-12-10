@@ -31,7 +31,7 @@ from app.resume.models import Resume, ResumeExperience, ResumeSkillCategory
 
 MAX_SUMMARY_TECHS = 5
 MAX_SUMMARY_CAPABILITIES = 3
-MAX_SUMMARY_FOCUS = 4
+MAX_SUMMARY_FOCUS = 2
 
 #: As tres estrategias exigidas pela regra 9. Nada fora desta lista existe.
 AdaptationStrategy = Literal["balanced", "ats_focus", "experience_focus"]
@@ -166,7 +166,11 @@ def build_adapted_summary(
         if any(index.has_any_evidence(term) for term in fragment.terms)
     ]
     scored_focus.sort()
-    focus = [fragment.text for _, _, fragment in scored_focus[:MAX_SUMMARY_FOCUS]]
+    # Foco so entra quando a vaga pede: "foco em seguranca, performance..." sem
+    # relacao com a vaga e frase generica que o recrutador ignora.
+    focus = [
+        fragment.text for neg_score, _, fragment in scored_focus if neg_score < 0
+    ][:MAX_SUMMARY_FOCUS]
 
     connectors = SUMMARY_CONNECTORS[base.locale]
     sentences = [

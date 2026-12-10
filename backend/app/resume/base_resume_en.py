@@ -52,11 +52,11 @@ BASE_RESUME_EN = Resume(
         ),
     ),
     summary=(
-        "Full Stack Developer with experience developing and evolving web applications "
-        "using Python, FastAPI, Next.js and TypeScript. Experience building REST APIs, "
-        "integrating Artificial Intelligence and Machine Learning solutions, CI/CD and "
-        "Cloud Computing. Focused on security, performance, scalability and software "
-        "engineering best practices."
+        "Full Stack Developer experienced in Python/FastAPI and Next.js/TypeScript, "
+        "working from frontend to cloud infrastructure. At Inoltra-Tech, I built "
+        "and deployed on Microsoft Azure a RAG architecture that cut LLM token "
+        "costs by about 70%. In personal projects, I apply machine learning to "
+        "business problems such as bank reconciliation and anomaly detection."
     ),
     experience=(
         ResumeExperience(
@@ -70,8 +70,8 @@ BASE_RESUME_EN = Resume(
                 ResumeExperienceBullet(
                     id="exp-inoltra-b1",
                     text=(
-                        "Built the frontend of one of the company's main research and analytics "
-                        "platforms from the ground up with Next.js and TypeScript, continuously "
+                        "Built the frontend of a research and analytics platform used by hundreds "
+                        "of users from the ground up with Next.js and TypeScript, continuously "
                         "improving its UI/UX and usability."
                     ),
                     terms=("Frontend", "Next.js", "React", "TypeScript", "UI/UX", "Usabilidade"),
@@ -87,9 +87,9 @@ BASE_RESUME_EN = Resume(
                 ResumeExperienceBullet(
                     id="exp-inoltra-b3",
                     text=(
-                        "Developed a RAG (Retrieval-Augmented Generation) architecture integrated "
-                        "with chatbots and LLMs, significantly reducing token consumption and cost "
-                        "for the company's main platform."
+                        "Cut token consumption and cost on the company's main platform by about 70% "
+                        "by building a RAG (Retrieval-Augmented Generation) architecture integrated "
+                        "with chatbots and LLMs."
                     ),
                     terms=("RAG", "Chatbots", "LLMs", "Machine Learning", "Arquitetura de Software"),
                 ),
@@ -105,7 +105,7 @@ BASE_RESUME_EN = Resume(
                     id="exp-inoltra-b5",
                     text=(
                         "Improved CI/CD pipelines with GitHub Actions alongside the team, "
-                        "standardizing and securing the delivery workflow."
+                        "standardizing the delivery workflow and reducing production failures."
                     ),
                     terms=("CI/CD", "GitHub Actions", "DevOps", "Segurança"),
                 ),
@@ -259,32 +259,50 @@ BASE_RESUME_EN = Resume(
     ),
     # Fragmentos aprovados para recomposicao do resumo — traducao do
     # summary_template original. Todo texto abaixo e derivado diretamente do
-    # resumo profissional acima.
+    # resumo profissional e das experiencias/projetos acima.
     summary_template=ResumeSummaryTemplate(
         role="Full Stack Developer",
-        opening="with experience developing and evolving web applications using",
+        opening="working from frontend to cloud infrastructure with",
         capabilities=(
             SummaryFragment(
-                id="cap-apis",
-                text="building REST APIs",
-                terms=("REST APIs", "Backend"),
-            ),
-            SummaryFragment(
                 id="cap-ia",
-                text="integrating Artificial Intelligence and Machine Learning solutions",
+                text="a RAG architecture for LLMs that cut token costs by about 70%",
                 terms=("Machine Learning", "LLMs", "RAG", "Chatbots"),
             ),
-            SummaryFragment(id="cap-cicd", text="CI/CD", terms=("CI/CD", "DevOps")),
-            SummaryFragment(id="cap-cloud", text="Cloud Computing", terms=("Cloud", "Azure", "AWS")),
             SummaryFragment(
                 id="cap-frontend",
-                text="building interfaces focused on UI/UX and usability",
+                text="a frontend built from scratch with a focus on UI/UX",
                 terms=("Frontend", "UI/UX", "Usabilidade", "React", "Next.js"),
             ),
             SummaryFragment(
+                id="cap-apis",
+                text="REST APIs for backend business rules",
+                terms=("REST APIs", "Backend"),
+            ),
+            SummaryFragment(
+                id="cap-cicd",
+                text="CI/CD pipelines with GitHub Actions",
+                terms=("CI/CD", "DevOps", "GitHub Actions"),
+            ),
+            SummaryFragment(
                 id="cap-infra",
-                text="infrastructure and self-hosting of cloud applications",
+                text="self-hosting an AI solution on Microsoft Azure",
                 terms=("Self-hosting", "Azure", "DevOps", "Docker"),
+            ),
+            SummaryFragment(
+                id="cap-cloud",
+                text="Cloud Computing on Microsoft Azure",
+                terms=("Cloud", "Azure", "AWS"),
+            ),
+            SummaryFragment(
+                id="cap-ml",
+                text="machine learning applied to financial anomaly detection",
+                terms=("Machine Learning",),
+            ),
+            SummaryFragment(
+                id="cap-testes",
+                text="automated testing (pytest/Vitest)",
+                terms=("Testes",),
             ),
         ),
         focus=(
@@ -298,10 +316,9 @@ BASE_RESUME_EN = Resume(
             ),
         ),
         fallback=(
-            "Full Stack Developer with experience developing and evolving web "
-            "applications, working across frontend and backend with a focus on "
-            "security, performance, scalability and software engineering best "
-            "practices."
+            "Full Stack Developer working from frontend to cloud infrastructure, with "
+            "experience in RAG architecture, CI/CD pipelines and machine learning "
+            "applied to business problems."
         ),
     ),
 )

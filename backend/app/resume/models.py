@@ -82,6 +82,8 @@ class ResumeEducation(Frozen):
 class ResumeCourse(Frozen):
     id: str
     name: str
+    #: Onde o curso foi feito (ex.: "Alura"). Vazio quando nao informado.
+    institution: str = ""
     terms: tuple[str, ...] = ()
 
 

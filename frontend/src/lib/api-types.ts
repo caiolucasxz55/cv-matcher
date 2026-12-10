@@ -63,6 +63,8 @@ export interface ResumeEducation {
 export interface ResumeCourse {
   id: string;
   name: string;
+  /** Onde o curso foi feito (ex.: "Alura"); vazio quando não informado. */
+  institution: string;
   terms: string[];
 }
 

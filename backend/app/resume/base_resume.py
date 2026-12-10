@@ -56,9 +56,29 @@ BASE_RESUME = Resume(
             role="Desenvolvedor Full Stack Júnior",
             company="Inoltra-Tech",
             location="São Paulo, Brasil",
-            period="Jan 2026 – Agosto 2026",
+            period="Jan 2026 – Nov 2026",
             current=False,
             bullets=(
+                ResumeExperienceBullet(
+                    id="exp-inoltra-b3",
+                    text=(
+                        "Reduzi em cerca de 70% o custo de tokens da plataforma principal com uma "
+                        "arquitetura RAG integrada a chatbots e LLMs, que também implantei e "
+                        "hospedei (self-hosting) na Microsoft Azure."
+                    ),
+                    terms=(
+                        "RAG",
+                        "Chatbots",
+                        "LLMs",
+                        "Machine Learning",
+                        "Arquitetura de Software",
+                        "Azure",
+                        "Self-hosting",
+                        "DevOps",
+                        "Segurança",
+                        "Cloud",
+                    ),
+                ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b1",
                     text=(
@@ -71,19 +91,11 @@ BASE_RESUME = Resume(
                 ResumeExperienceBullet(
                     id="exp-inoltra-b2",
                     text=(
-                        "Desenvolvi e otimizei funcionalidades e regras de negócio no backend com "
-                        "Python/FastAPI, com foco em segurança, performance e confiabilidade."
+                        "Implementei autenticação e controle de permissões no backend com "
+                        "Python/FastAPI, além de desenvolver e otimizar funcionalidades e regras de "
+                        "negócio da plataforma."
                     ),
                     terms=("Backend", "Python", "FastAPI", "Segurança", "Performance"),
-                ),
-                ResumeExperienceBullet(
-                    id="exp-inoltra-b3",
-                    text=(
-                        "Reduzi em cerca de 70% o consumo e o custo de tokens da plataforma "
-                        "principal da empresa ao desenvolver uma arquitetura RAG (Retrieval- "
-                        "Augmented Generation) integrada a chatbots e LLMs."
-                    ),
-                    terms=("RAG", "Chatbots", "LLMs", "Machine Learning", "Arquitetura de Software"),
                 ),
                 ResumeExperienceBullet(
                     id="exp-inoltra-b4",
@@ -100,14 +112,6 @@ BASE_RESUME = Resume(
                         "padronizando o fluxo de entrega e reduzindo falhas em produção."
                     ),
                     terms=("CI/CD", "GitHub Actions", "DevOps", "Segurança"),
-                ),
-                ResumeExperienceBullet(
-                    id="exp-inoltra-b6",
-                    text=(
-                        "Implantei e fiz o self-hosting da solução de IA/RAG na Microsoft Azure, "
-                        "cuidando de infraestrutura, DevOps, segurança e deploy."
-                    ),
-                    terms=("Azure", "Self-hosting", "DevOps", "RAG", "Segurança", "Cloud"),
                 ),
             ),
         ),
@@ -216,33 +220,38 @@ BASE_RESUME = Resume(
             id="edu-fiap",
             degree="Tecnólogo em Análise e Desenvolvimento de Sistemas",
             institution="FIAP – Centro Universitário",
-            period="Conclusão: Jul 2026",
+            period="Concluído em Jul 2026",
         ),
     ),
     courses=(
         ResumeCourse(
             id="course-java-spring",
             name="Desenvolvimento Backend com Java e Spring Boot",
+            institution="Alura",
             terms=("Java", "Spring Boot", "Backend"),
         ),
         ResumeCourse(
             id="course-react-ts",
             name="Desenvolvimento Web com React e TypeScript",
+            institution="Alura",
             terms=("React", "TypeScript", "Frontend"),
         ),
         ResumeCourse(
             id="course-node-api",
             name="Desenvolvimento de APIs com Node.js",
+            institution="Alura",
             terms=("Node.js", "REST APIs", "Backend"),
         ),
         ResumeCourse(
             id="course-python-ia",
             name="Python aplicado à Inteligência Artificial",
+            institution="Alura",
             terms=("Python", "Machine Learning"),
         ),
         ResumeCourse(
             id="course-azure",
             name="Fundamentos de Cloud Computing com Microsoft Azure",
+            institution="Alura",
             terms=("Azure", "Cloud"),
         ),
     ),

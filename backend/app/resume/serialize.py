@@ -49,7 +49,10 @@ def resume_to_text(resume: Resume) -> str:
     lines.append("")
 
     lines.append("CURSOS")
-    lines.extend(f"- {course.name}" for course in resume.courses)
+    lines.extend(
+        f"- {course.name} ({course.institution})" if course.institution else f"- {course.name}"
+        for course in resume.courses
+    )
     lines.append("")
 
     lines.append("IDIOMAS")

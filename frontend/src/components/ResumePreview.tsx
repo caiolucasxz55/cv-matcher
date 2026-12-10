@@ -91,27 +91,6 @@ export function ResumePreview({ resume }: { resume: Resume }) {
         ))}
       </Section>
 
-      <Section title={titles.education}>
-        {resume.education.map((education) => (
-          <div key={education.id} className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="font-semibold text-zinc-900">{education.degree}</p>
-            <p className="text-xs text-zinc-500">{education.period}</p>
-            <p className="w-full text-xs text-zinc-500">{education.institution}</p>
-          </div>
-        ))}
-      </Section>
-
-      <Section title={titles.skills}>
-        <dl className="space-y-1">
-          {resume.skill_categories.map((category) => (
-            <div key={category.id} className="flex flex-wrap gap-2">
-              <dt className="w-32 shrink-0 font-semibold text-zinc-900">{category.label}:</dt>
-              <dd className="flex-1">{category.items.join(', ')}</dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
-
       {resume.projects.length > 0 && (
         <Section title={titles.projects}>
           {resume.projects.map((project) => (
@@ -133,13 +112,39 @@ export function ResumePreview({ resume }: { resume: Resume }) {
         </Section>
       )}
 
+      <Section title={titles.skills}>
+        <dl className="space-y-1">
+          {resume.skill_categories.map((category) => (
+            <div key={category.id} className="flex flex-wrap gap-2">
+              <dt className="w-32 shrink-0 font-semibold text-zinc-900">{category.label}:</dt>
+              <dd className="flex-1">{category.items.join(', ')}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
+      <Section title={titles.education}>
+        {resume.education.map((education) => (
+          <div key={education.id} className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="font-semibold text-zinc-900">{education.degree}</p>
+            <p className="text-xs text-zinc-500">{education.period}</p>
+            <p className="w-full text-xs text-zinc-500">{education.institution}</p>
+          </div>
+        ))}
+      </Section>
+
       <div className="grid gap-6 sm:grid-cols-2">
         <Section title={titles.courses}>
           <ul className="space-y-1">
             {resume.courses.map((course) => (
               <li key={course.id} className="flex gap-2">
                 <span className="text-zinc-400">–</span>
-                <span>{course.name}</span>
+                <span>
+                  {course.name}
+                  {course.institution && (
+                    <span className="text-zinc-500"> · {course.institution}</span>
+                  )}
+                </span>
               </li>
             ))}
           </ul>

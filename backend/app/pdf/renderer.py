@@ -165,21 +165,8 @@ def render_resume_pdf(resume: Resume, filename: str) -> PdfGenerationResult:
         ]
         story.append(KeepTogether(block))
 
-    story.extend(_section_title(titles.education))
-    for education in resume.education:
-        story.append(Paragraph(_esc(education.degree), _ROLE))
-        story.append(
-            Paragraph(f"{_esc(education.institution)}  ·  {_esc(education.period)}", _META)
-        )
-
-    story.extend(_section_title(titles.skills))
-    for category in resume.skill_categories:
-        story.append(
-            Paragraph(
-                f"<b>{_esc(category.label)}:</b> {_esc(', '.join(category.items))}", _BODY
-            )
-        )
-
+    # Projetos logo apos a experiencia: para perfil junior, o projeto e a
+    # segunda maior prova de capacidade e nao pode ficar no fim da pagina.
     if resume.projects:
         story.extend(_section_title(titles.projects))
         for project in resume.projects:
@@ -192,14 +179,41 @@ def render_resume_pdf(resume: Resume, filename: str) -> PdfGenerationResult:
             block.append(Spacer(1, 2))
             story.append(KeepTogether(block))
 
+    story.extend(_section_title(titles.skills))
+    for category in resume.skill_categories:
+        story.append(
+            Paragraph(
+                f"<b>{_esc(category.label)}:</b> {_esc(', '.join(category.items))}", _BODY
+            )
+        )
+
+    story.extend(_section_title(titles.education))
+    for education in resume.education:
+        story.append(Paragraph(_esc(education.degree), _ROLE))
+        story.append(
+            Paragraph(f"{_esc(education.institution)}  ·  {_esc(education.period)}", _META)
+        )
+
+    # Cursos e idiomas em linha corrida, nao em lista: sao secoes de baixo peso
+    # e, em lista, empurravam o fim do curriculo para uma segunda pagina.
     if resume.courses:
         story.extend(_section_title(titles.courses))
-        story.append(_bullet_list([course.name for course in resume.courses]))
+        # Agrupa por instituicao ("Alura: A · B · C") para nao repetir o nome
+        # da escola em cada curso.
+        groups: dict[str, list[str]] = {}
+        for course in resume.courses:
+            groups.setdefault(course.institution, []).append(course.name)
+        for institution, names in groups.items():
+            prefix = f"<b>{_esc(institution)}:</b> " if institution else ""
+            story.append(Paragraph(prefix + _esc("  ·  ".join(names)), _BODY))
 
     if resume.languages:
         story.extend(_section_title(titles.languages))
         story.append(
-            _bullet_list([f"{lang.name}: {lang.level}" for lang in resume.languages])
+            Paragraph(
+                _esc("  ·  ".join(f"{lang.name}: {lang.level}" for lang in resume.languages)),
+                _BODY,
+            )
         )
 
     doc.build(story)

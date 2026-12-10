@@ -123,9 +123,9 @@ ARCHETYPES: tuple[Archetype, ...] = (
                 label="Com ênfase em entrega",
                 template=(
                     "Desenvolvedor Full Stack com foco em backend, utilizando {techs}. "
-                    "Desenvolvi e otimizei funcionalidades e regras de negócio, aprimorei "
-                    "pipelines de CI/CD com GitHub Actions e implantei uma solução de IA na "
-                    "Microsoft Azure."
+                    "Implementei autenticação, controle de permissões e regras de negócio, "
+                    "aprimorei pipelines de CI/CD com GitHub Actions e implantei uma solução de "
+                    "IA na Microsoft Azure."
                 ),
                 required_terms=("Backend", "Python", "FastAPI", "CI/CD", "Cloud"),
             ),
@@ -253,7 +253,7 @@ ARCHETYPES: tuple[Archetype, ...] = (
                 label="IA aplicada + infraestrutura",
                 template=(
                     "Desenvolvedor Full Stack com foco em IA aplicada, utilizando {techs}. "
-                    "Desenvolvi uma arquitetura RAG integrada a chatbots e LLMs e fiz seu self- "
+                    "Desenvolvi uma arquitetura RAG integrada a chatbots e LLMs e fiz seu self-"
                     "hosting na Microsoft Azure, cuidando de infraestrutura, DevOps, segurança "
                     "e deploy."
                 ),

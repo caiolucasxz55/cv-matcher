@@ -337,37 +337,33 @@ export interface GupyResponse {
   company: string;
 }
 
-/** Vagas internacionais — primeira fatia: Remotive + Greenhouse. */
-export type JobLevel = 'junior_trainee' | 'outro';
-
-export type EligibilityCategory =
-  | 'remoto_global'
-  | 'remoto_latam_br'
-  | 'presencial_com_visto'
-  | 'remoto_restrito'
-  | 'presencial_sem_visto'
-  | 'indefinida';
-
+/** Aba "Vagas": Greenhouse + InHire, só vagas no Brasil, por busca pré-definida. */
 export type JobActionType = 'saved' | 'discarded' | 'applied';
+
+export type JobSource = 'greenhouse' | 'inhire';
+
+export type JobModality = 'remoto' | 'híbrido' | 'presencial' | 'desconhecido';
+
+export interface JobPreset {
+  id: string;
+  label: string;
+  remote_only: boolean;
+}
 
 export interface NormalizedJob {
   id: string;
-  source: string;
+  source: JobSource;
   title: string;
   company: string;
   location_raw: string;
-  country: string;
+  modality: JobModality;
   url: string;
   posted_at: string;
   description: string;
-  remote: boolean;
 }
 
 export interface JobListing {
   job: NormalizedJob;
-  level: JobLevel;
-  eligibility: EligibilityCategory;
-  extra_language_required: string | null;
   score: number;
   covered: string[];
   missing: string[];
@@ -375,6 +371,34 @@ export interface JobListing {
   is_new: boolean;
 }
 
+export interface JobsSearchSummary {
+  total: number;
+  by_source: Record<string, number>;
+  companies_total: number;
+  failed_companies: string[];
+}
+
 export interface JobsFeedResponse {
   listings: JobListing[];
+  summary: JobsSearchSummary;
+}
+
+export interface JobActionResponse {
+  job_id: string;
+  action: JobActionType;
+}
+
+/** Ficha mínima guardada junto com a ação (nunca a descrição). */
+export interface JobSnapshot {
+  title?: string;
+  company?: string;
+  location_raw?: string;
+  url?: string;
+  source?: string;
+  modality?: string;
+}
+
+export interface AppliedJob extends JobSnapshot {
+  job_id: string;
+  applied_at: string;
 }

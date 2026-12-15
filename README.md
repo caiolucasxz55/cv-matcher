@@ -106,23 +106,24 @@ Roda o mesmo pipeline de **análise** do fluxo principal (`run_analysis_pipeline
 
 Mesma garantia do resto do sistema: nada é inventado, só reordenado.
 
-### Vagas internacionais (`/vagas-internacionais`)
+### Vagas (`/vagas`)
 
-Aba que coleta vagas júnior/trainee de fontes públicas, filtra as que a pessoa pode de fato aceitar e pontua cada uma contra o currículo base. Um clique em "Gerar CV para esta vaga" leva a descrição direto para o fluxo normal (`/`), já preenchida.
+Aba que busca vagas **presenciais/híbridas na cidade de São Paulo ou remotas aceitando o Brasil** em duas fontes, com buscas pré-definidas ("Dev Júnior", "Dev Júnior (só remoto)", "IA / Dados / Automação Júnior"...), numa lista única e mais recentes primeiro. Cada vaga é pontuada contra o currículo base, e "Gerar CV para esta vaga" leva a descrição para o fluxo normal (`/`), já preenchida.
 
-**Primeira fatia — só 2 fontes, sem agendamento ainda:**
-
-- **Remotive** (API pública, filtrada pelas categorias de tecnologia) e **Greenhouse** (API pública por empresa; lista de empresas-alvo editável em `backend/data/greenhouse_companies.json`, sem precisar mexer em código).
-- Deduplicação por empresa + título normalizado (`app/jobs_feed/dedupe.py`).
-- Classificação **determinística** (sem IA) de nível, elegibilidade (6 categorias: remoto global, remoto LATAM/Brasil, presencial com visto, remoto restrito, presencial sem visto, indefinida) e idioma extra exigido (`app/jobs_feed/rules.py`) — regra 2 do projeto também vale aqui: sem sinal explícito no texto da vaga, a classificação cai no lado "não assume" (ex.: "indefinida"), nunca no lado permissivo.
-- **Score reaproveita o motor de match já existente** do CV Matcher (`app.job.analyze` + `app.job.matching`) em vez de um sistema de embeddings à parte — mesma lógica que já pontua a vaga colada manualmente na tela principal.
-- Cache em memória de 1h (sem agendamento diário ainda — fica para a próxima fonte/iteração). Ações da pessoa (salvar/descartar/marcar candidatada) persistem em `backend/data/job_actions.json` — **só a ação e a data, nunca a descrição da vaga**, consistente com a política do projeto de não persistir texto de vaga/currículo entre requisições.
-
-Mais fontes (Arbeitnow, Adzuna, We Work Remotely) e agendamento automático ficam para uma próxima iteração — esta primeira fatia foi um pedido explícito de ir aos poucos.
+- **Fontes:** Greenhouse (API pública por empresa) e InHire (endpoint JSON público das páginas de carreira; detalhes de como foi descoberto no topo de `app/jobs_feed/collectors/inhire.py`). Um adapter por fonte, com a mesma interface (`fetch_jobs(company)`).
+- **Config editável, versionada:** empresas por fonte em `backend/app/jobs_feed/config/companies.json` e buscas em `backend/app/jobs_feed/config/presets.json`. Adicionar empresa ou busca é só editar o JSON (no Docker, `docker compose up -d --build`).
+- **Filtro de local** (`app/jobs_feed/brazil.py`): vaga presencial/híbrida (ou sem modalidade conhecida) só fica se a cidade for São Paulo ("Campinas, São Paulo, Brasil" é o estado e sai; para aceitar a Grande SP, edite `ONSITE_CITIES`). Vaga remota fica se o local cita Brasil, uma cidade/UF brasileira ou LATAM, ou se não cita país e a empresa está marcada `brazil_company: true`.
+- **Sem vagas exclusivas** (`app/jobs_feed/exclusive.py`): vagas exclusivas ou afirmativas para mulheres ou para PcD saem — pelo título ou pela frase da descrição que restringe a vaga (frases institucionais de diversidade não contam).
+- **Presets** (`app/jobs_feed/presets.py`): `include_any`, `level_terms`, `exclude_any` e `remote_only`, sempre sobre o título sem acento e em minúsculas. O checkbox "Incluir vagas sem nível no título" aceita títulos sem nenhum termo de nível (desde que não caiam no `exclude_any`).
+- Deduplicação por URL. Cache **em memória** por empresa, de 6h ("Atualizar" ignora); no máximo 4 requisições simultâneas, timeout de 15s. Uma empresa fora do ar não derruba a busca: aparece no resumo como falha.
+- **Score reaproveita o motor de match já existente** do CV Matcher (`app.job.analyze` + `app.job.matching`).
+- **Melhores matches:** aba sem palavra-chave — pega todas as vagas de tecnologia (júnior ou sem nível; sênior/pleno saem) que passam no filtro de local e ordena pelo match com o currículo base. Score mínimo em `presets.json` (`best_match.min_score`, padrão 60); na tela dá para subir o corte.
+- **Candidatadas:** lista as vagas marcadas como candidatadas (na lista ou no quadro da vaga que aparece ao gerar o CV), com link para a vaga original.
+- Ações da pessoa (salvar/descartar/marcar candidatada) persistem em `backend/data/job_actions.json`: a ação, a data e uma ficha mínima da vaga (título, empresa, local, link) para a aba Candidatadas — **nunca a descrição da vaga**. Pelo mesmo motivo o cache de vagas fica só em memória.
 
 ### Currículo em outro idioma (pt-br, en, es)
 
-Um seletor na tela principal e no "CV Matcher Novo" (padrão **pt-br**) gera o currículo inteiro — resumo, experiência, projetos, formação, habilidades, cursos, idiomas — em inglês ou espanhol. Pensado para combinar com a aba de vagas internacionais: a vaga encontrada ali geralmente já está no idioma certo para o currículo sair no mesmo idioma.
+Um seletor na tela principal e no "CV Matcher Novo" (padrão **pt-br**) gera o currículo inteiro — resumo, experiência, projetos, formação, habilidades, cursos, idiomas — em inglês ou espanhol. Útil para vagas escritas em inglês ou espanhol: o currículo sai no mesmo idioma da vaga.
 
 **Mesma garantia do resto do sistema, não uma exceção**: tradução é **texto do autor, escrito à mão e pré-aprovado** — nunca gerada por IA em tempo de execução. `backend/app/resume/base_resume_en.py` e `base_resume_es.py` são traduções manuais completas do currículo base (`base_resume.py`), com os **mesmos `id`s e os mesmos `terms` canônicos** — só o texto ao redor muda. Cada um carrega seu próprio `Resume.locale`, e o resto do sistema lê esse campo para se comportar corretamente, sem precisar saber o idioma por fora:
 
@@ -193,8 +194,11 @@ Sem `AI_API_KEY`, o backend usa o **`HeuristicProvider`**: um provider determin�
 | `POST` | `/api/base-resume/skills` | Adiciona uma habilidade ao currículo base |
 | `POST` | `/api/base-resume/skills/remove` | Remove uma habilidade adicionada anteriormente |
 | `POST` | `/api/gupy` | "Currículo versão Gupy": parágrafo de atividades + lista de palavras-chave, para ATS de campos separados (ver seção própria abaixo) |
-| `GET` | `/api/jobs-feed` | Vagas internacionais júnior/trainee coletadas, classificadas e pontuadas (`?refresh=true` ignora o cache) |
-| `POST` | `/api/jobs-feed/{id}/action` | Marca uma vaga como salva, descartada ou candidatada |
+| `GET` | `/api/jobs-feed/presets` | Buscas pré-definidas da aba Vagas |
+| `GET` | `/api/jobs-feed?preset=...` | Vagas no Brasil da busca escolhida, com resumo (`include_unleveled=true` aceita título sem nível; `refresh=true` ignora o cache) |
+| `GET` | `/api/jobs-feed/best` | Melhores matches: todas as vagas de tecnologia, ordenadas pelo score (`refresh=true` ignora o cache) |
+| `GET` | `/api/jobs-feed/applied` | Vagas marcadas como candidatadas, mais recentes primeiro |
+| `POST` | `/api/jobs-feed/{id}/action` | Marca uma vaga como salva, descartada ou candidatada (com ficha mínima da vaga, sem descrição) |
 
 ```bash
 curl -X POST http://localhost:8000/api/analyze \
@@ -264,7 +268,7 @@ cd backend && pytest        # ~189 testes
 cd frontend && npx tsc --noEmit
 ```
 
-Cobrem: análise da vaga, matching, aliases/taxonomia, proteção contra tecnologias inexistentes, confirmação de gaps (sim/não/não-tenho-certeza e seus efeitos no matching e na versão adaptada), geração das 3 estratégias e sua não-remoção/não-invenção de conteúdo, recomendação entre as 3 versões, validação factual, auto-correção, detecção de arquétipo, redações de resumo (todas passam pelo FactualGuard), imutabilidade do currículo base mesmo com confirmações, reanálise recalculando match+validação+recomendação juntos, geração e estrutura do PDF, nome de arquivo curto, vaga muito longa (>30k caracteres), vaga sem tecnologias, o currículo versão Gupy (parágrafo sem nenhuma palavra fora dos bullets do base, reordenação por relevância, keywords só com habilidades declaradas), as vagas internacionais (normalização e dedup dos coletores com fontes mockadas, classificação de nível/elegibilidade/idioma, filtro de relevância técnica, cache e ações persistidas), o currículo em outro idioma (consistência estrutural entre os 3 `base_resume*.py`, checagem factual determinística contra o vocabulário do próprio idioma, títulos de seção localizados no PDF, redações de arquétipo restritas a pt-br), e a camada HTTP.
+Cobrem: análise da vaga, matching, aliases/taxonomia, proteção contra tecnologias inexistentes, confirmação de gaps (sim/não/não-tenho-certeza e seus efeitos no matching e na versão adaptada), geração das 3 estratégias e sua não-remoção/não-invenção de conteúdo, recomendação entre as 3 versões, validação factual, auto-correção, detecção de arquétipo, redações de resumo (todas passam pelo FactualGuard), imutabilidade do currículo base mesmo com confirmações, reanálise recalculando match+validação+recomendação juntos, geração e estrutura do PDF, nome de arquivo curto, vaga muito longa (>30k caracteres), vaga sem tecnologias, o currículo versão Gupy (parágrafo sem nenhuma palavra fora dos bullets do base, reordenação por relevância, keywords só com habilidades declaradas), a aba Vagas (adapters Greenhouse/InHire com respostas mockadas, filtro Brasil, presets, dedupe por URL, cache por empresa, falha isolada e ações persistidas), o currículo em outro idioma (consistência estrutural entre os 3 `base_resume*.py`, checagem factual determinística contra o vocabulário do próprio idioma, títulos de seção localizados no PDF, redações de arquétipo restritas a pt-br), e a camada HTTP.
 
 > Duas suítes de `test_ai_factory.py` (`test_provider_padrao_com_chave_e_anthropic`, `test_provider_gemini`) podem falhar neste ambiente por incompatibilidade de versão entre os SDKs `anthropic`/`google-genai` instalados e `httpx` — é um problema de dependências pré-existente, não relacionado à lógica do CV Matcher.
 

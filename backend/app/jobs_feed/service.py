@@ -1,151 +1,253 @@
-"""Orquestra o feed de vagas internacionais: busca nas fontes, deduplica,
-classifica (nível/elegibilidade/idioma), pontua contra o currículo base e
-decora com as ações já tomadas pela pessoa.
+"""Orquestra a aba "Vagas": coleta as empresas da config nas duas fontes
+(Greenhouse e InHire), aplica filtro de local -> preset, tira vagas
+exclusivas para mulheres/PcD, deduplica por URL, completa a descrição das
+vagas que sobraram, pontua contra o currículo base e decora com as ações já
+tomadas pela pessoa.
 
-Cache em memória com TTL — sem agendamento diário ainda (fica para uma
-próxima iteração, junto com as fontes restantes do documento original).
-Evita reconsultar as fontes a cada clique na aba, respeitando os limites de
-uso que a Remotive pede explicitamente (poucas chamadas por dia)."""
+- Cache em memória por empresa (TTL de 6h) e por detalhe de vaga do InHire.
+  Fica só em memória de propósito: o README promete que descrição de vaga
+  não é persistida em disco. O custo é perder o cache quando o backend
+  reinicia.
+- No máximo 4 requisições simultâneas, timeout de 15s, User-Agent próprio.
+- Uma empresa falhando não derruba a busca: entra em `failed_companies`.
+"""
 
 from __future__ import annotations
 
 import asyncio
 import logging
 import time
-from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
-from app.job.taxonomy import detect_terms
-from app.jobs_feed import actions_store, rules
+import httpx
+
+from app.jobs_feed import actions_store
+from app.jobs_feed.brazil import is_brazil_job
 from app.jobs_feed.collectors.base import JobCollector
 from app.jobs_feed.collectors.greenhouse import GreenhouseCollector
-from app.jobs_feed.collectors.remotive import RemotiveCollector
+from app.jobs_feed.collectors.inhire import InHireCollector
+from app.jobs_feed.config import Preset, load_companies
 from app.jobs_feed.dedupe import dedupe_jobs
+from app.jobs_feed.exclusive import is_exclusive_job
 from app.jobs_feed.match import score_job
-from app.jobs_feed.models import JobListing, NormalizedJob
-from app.resume.evidence import EvidenceIndex, build_evidence_index
+from app.jobs_feed.models import Company, JobListing, NormalizedJob, SearchSummary
+from app.jobs_feed.presets import matches_preset
+from app.resume.evidence import build_evidence_index
 from app.resume.skills_store import get_base_resume
 
 logger = logging.getLogger(__name__)
 
-#: Primeira fatia: só estas 2 fontes (regra explícita do pedido). Mais
-#: fontes entram depois, uma por vez, sem mudar o resto do pipeline.
-COLLECTORS: tuple[JobCollector, ...] = (RemotiveCollector(), GreenhouseCollector())
+COLLECTORS: dict[str, JobCollector] = {
+    "greenhouse": GreenhouseCollector(),
+    "inhire": InHireCollector(),
+}
 
-#: A Remotive pede no máximo ~4 chamadas por dia; a cada atualização aqui
-#: batem as duas fontes de uma vez, então uma hora de cache é folgado.
-CACHE_TTL_SECONDS = 60 * 60
+CACHE_TTL_SECONDS = 6 * 60 * 60
+MAX_CONCURRENT_REQUESTS = 4
+REQUEST_TIMEOUT_SECONDS = 15.0
+USER_AGENT = "cv-matcher/1.0 (busca pessoal de vagas)"
 
-
-@dataclass
-class _Cache:
-    listings: list[JobListing] = field(default_factory=list)
-    fetched_at: float = 0.0
-
-    def is_fresh(self) -> bool:
-        return self.listings and (time.monotonic() - self.fetched_at) < CACHE_TTL_SECONDS
+#: (fonte, slug) -> (momento da coleta, vagas da empresa)
+_company_cache: dict[tuple[str, str], tuple[float, list[NormalizedJob]]] = {}
+#: id da vaga -> (momento, vaga com descricao/data completas)
+_detail_cache: dict[str, tuple[float, NormalizedJob]] = {}
 
 
-_cache = _Cache()
-_lock = asyncio.Lock()
+_OLDEST = datetime.min.replace(tzinfo=timezone.utc)
 
 
-def _is_tech_job(job: NormalizedJob) -> bool:
-    """A Greenhouse não separa vagas por área tão bem quanto a Remotive (que
-    já filtramos por categoria) — exclui vagas sem nenhuma tecnologia ou
-    competência reconhecida (`app.job.taxonomy`, a mesma usada no resto do
-    app) no título ou na descrição, em vez de uma lista de departamentos
-    frágil e diferente por empresa."""
-    return bool(detect_terms(f"{job.title} {job.description}"))
+def _posted_key(job: NormalizedJob) -> datetime:
+    """As fontes usam fusos diferentes ("-03:00" x "Z"): compara como data."""
+    try:
+        parsed = datetime.fromisoformat(job.posted_at)
+    except ValueError:
+        return _OLDEST
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
 
 
-async def _fetch_all() -> list[NormalizedJob]:
-    results = await asyncio.gather(
-        *(collector.fetch() for collector in COLLECTORS), return_exceptions=True
-    )
-    jobs: list[NormalizedJob] = []
-    for collector, result in zip(COLLECTORS, results):
-        if isinstance(result, BaseException):
-            logger.warning("Fonte %s falhou: %s", collector.source, result)
-            continue
-        jobs.extend(result)
+def clear_cache() -> None:
+    _company_cache.clear()
+    _detail_cache.clear()
+
+
+def _fresh(fetched_at: float) -> bool:
+    return (time.monotonic() - fetched_at) < CACHE_TTL_SECONDS
+
+
+async def _company_jobs(
+    company: Company,
+    client: httpx.AsyncClient,
+    semaphore: asyncio.Semaphore,
+    *,
+    refresh: bool,
+) -> list[NormalizedJob]:
+    key = (company.source, company.slug)
+    cached = _company_cache.get(key)
+    if cached and not refresh and _fresh(cached[0]):
+        return cached[1]
+
+    async with semaphore:
+        jobs = await COLLECTORS[company.source].fetch_jobs(company, client)
+    _company_cache[key] = (time.monotonic(), jobs)
     return jobs
 
 
-def _classify_and_score(job: NormalizedJob, index: EvidenceIndex) -> JobListing:
-    level = rules.classify_level(job.title, job.description)
-    eligibility = rules.classify_eligibility(
-        location_raw=job.location_raw, description=job.description, remote=job.remote
+async def _enriched(
+    job: NormalizedJob,
+    client: httpx.AsyncClient,
+    semaphore: asyncio.Semaphore,
+    *,
+    refresh: bool,
+) -> NormalizedJob:
+    if job.description:
+        return job
+    cached = _detail_cache.get(job.id)
+    if cached and not refresh and _fresh(cached[0]):
+        return cached[1]
+    try:
+        async with semaphore:
+            full = await COLLECTORS[job.source].enrich(job, client)
+    except Exception as error:  # noqa: BLE001
+        # Sem detalhe a vaga ainda aparece (titulo, local, link) — so sem
+        # descricao/data e com score menor.
+        logger.warning("Detalhe da vaga %s falhou: %s", job.id, error)
+        return job
+    _detail_cache[job.id] = (time.monotonic(), full)
+    return full
+
+
+def _client() -> httpx.AsyncClient:
+    return httpx.AsyncClient(timeout=REQUEST_TIMEOUT_SECONDS, headers={"User-Agent": USER_AGENT})
+
+
+async def _collect(
+    companies: tuple[Company, ...],
+    client: httpx.AsyncClient,
+    semaphore: asyncio.Semaphore,
+    *,
+    refresh: bool,
+) -> tuple[list[NormalizedJob], list[str]]:
+    """Vagas de todas as empresas (com cache) + nomes das que falharam."""
+    results = await asyncio.gather(
+        *(_company_jobs(c, client, semaphore, refresh=refresh) for c in companies),
+        return_exceptions=True,
     )
-    extra_language = rules.detect_extra_language(job.description)
-    match = score_job(title=job.title, company=job.company, description=job.description, index=index)
-
-    return JobListing(
-        job=job,
-        level=level,
-        eligibility=eligibility,
-        extra_language_required=extra_language,
-        score=match.job_match_score,
-        covered=tuple(item.term for item in (*match.strong, *match.medium)),
-        missing=tuple(item.term for item in match.missing),
-        action=None,
-        is_new=False,
-    )
+    failed: list[str] = []
+    collected: list[NormalizedJob] = []
+    for company, result in zip(companies, results):
+        if isinstance(result, BaseException):
+            logger.warning("Empresa %s (%s) falhou: %s", company.name, company.source, result)
+            failed.append(company.name)
+            continue
+        collected.extend(result)
+    return collected, failed
 
 
-async def _refresh() -> list[JobListing]:
-    raw_jobs = await _fetch_all()
-    deduped = dedupe_jobs(raw_jobs)
+async def search(
+    preset: Preset,
+    *,
+    include_unleveled: bool = False,
+    refresh: bool = False,
+    min_score: int = 0,
+    order: str = "date",
+) -> tuple[list[JobListing], SearchSummary]:
+    """`order="score"` ordena pelo match (desempate: mais recente); com
+    `min_score` só ficam as vagas com score >= ele."""
+    companies = load_companies()
+    by_key = {(company.source, company.slug): company for company in companies}
+    semaphore = asyncio.Semaphore(MAX_CONCURRENT_REQUESTS)
 
-    # Nivel primeiro (2 regex no titulo, quase gratis), ANTES de
-    # `_is_tech_job`/score (ambos rodam `detect_terms` sobre titulo+descricao
-    # inteiros — caro, da ordem de 1 a 2 segundos a cada ~100 vagas). Mesma
-    # ordem do pipeline original (Filtros antes de Match): de ~900 vagas
-    # coletadas, so uma fracao pequena e junior/trainee — rodar o filtro caro
-    # nelas primeiro e nas demais depois seria desperdicio (era: ~60s por
-    # atualizacao antes de inverter esta ordem).
-    junior_jobs = [
-        job for job in deduped if rules.classify_level(job.title, job.description) == "junior_trainee"
-    ]
-    junior_jobs = [job for job in junior_jobs if _is_tech_job(job)]
+    async with _client() as client:
+        collected, failed = await _collect(companies, client, semaphore, refresh=refresh)
+
+        # Filtro de local -> preset -> exclusivas (so olham local/titulo:
+        # baratos) e so depois a parte cara (detalhe por vaga, score).
+        selected = [
+            job
+            for job in collected
+            if is_brazil_job(job, by_key.get((job.source, job.company_slug)))
+            and matches_preset(job, preset, include_unleveled=include_unleveled)
+            and not is_exclusive_job(job)
+        ]
+        selected = dedupe_jobs(selected)
+        selected = list(
+            await asyncio.gather(
+                *(_enriched(job, client, semaphore, refresh=refresh) for job in selected)
+            )
+        )
+        # A descricao do InHire so chega no detalhe: confere de novo.
+        selected = [job for job in selected if not is_exclusive_job(job)]
 
     seen_before = actions_store.get_seen_ids()
     actions = actions_store.get_actions()
     index = build_evidence_index(get_base_resume())
 
-    listings = []
-    for job in junior_jobs:
-        listing = _classify_and_score(job, index)
+    listings: list[JobListing] = []
+    for job in selected:
+        match = score_job(
+            title=job.title, company=job.company, description=job.description, index=index
+        )
+        if match.job_match_score < min_score:
+            continue
         listings.append(
-            listing.model_copy(
-                update={
-                    "action": actions.get(job.id),
-                    "is_new": job.id not in seen_before,
-                }
+            JobListing(
+                job=job,
+                score=match.job_match_score,
+                covered=tuple(item.term for item in (*match.strong, *match.medium)),
+                missing=tuple(item.term for item in match.missing),
+                action=actions.get(job.id),
+                is_new=job.id not in seen_before,
             )
         )
 
-    listings.sort(key=lambda item: -item.score)
+    # Mais recentes primeiro; vaga sem data vai para o fim.
+    listings.sort(key=lambda item: _posted_key(item.job), reverse=True)
+    if order == "score":
+        listings.sort(key=lambda item: item.score, reverse=True)  # sort estavel
     actions_store.mark_seen([listing.job.id for listing in listings])
-    return listings
+
+    by_source: dict[str, int] = {source: 0 for source in COLLECTORS}
+    for listing in listings:
+        by_source[listing.job.source] = by_source.get(listing.job.source, 0) + 1
+
+    summary = SearchSummary(
+        total=len(listings),
+        by_source=by_source,
+        companies_total=len(companies),
+        failed_companies=tuple(failed),
+    )
+    return listings, summary
 
 
-async def get_listings(*, force_refresh: bool = False) -> list[JobListing]:
-    async with _lock:
-        if force_refresh or not _cache.is_fresh():
-            _cache.listings = await _refresh()
-            _cache.fetched_at = time.monotonic()
-        return list(_cache.listings)
-
-
-def record_action(*, job_id: str, action: str) -> None:
+def record_action(*, job_id: str, action: str, snapshot: dict | None = None) -> None:
     actions_store.set_action(
         job_id=job_id,
         action=action,  # type: ignore[arg-type]
         created_at=datetime.now(timezone.utc).isoformat(),
+        snapshot=snapshot,
     )
-    # Reflete a acao no cache atual sem esperar a proxima atualizacao.
-    _cache.listings = [
-        listing.model_copy(update={"action": action}) if listing.job.id == job_id else listing
-        for listing in _cache.listings
+
+
+def _snapshot(job: NormalizedJob) -> dict:
+    return {field: getattr(job, field) for field in actions_store.SNAPSHOT_FIELDS}
+
+
+async def applied_jobs() -> list[dict]:
+    """Vagas marcadas como candidatadas, mais recentes primeiro. Ação antiga
+    sem ficha (gravada antes da aba existir) é completada procurando a vaga
+    nas empresas — se ela já saiu das fontes, aparece só com o id."""
+    entries = actions_store.get_entries("applied")
+    missing = {job_id for job_id, entry in entries if not entry.get("job")}
+    if missing:
+        semaphore = asyncio.Semaphore(MAX_CONCURRENT_REQUESTS)
+        async with _client() as client:
+            collected, _ = await _collect(load_companies(), client, semaphore, refresh=False)
+        for job in collected:
+            if job.id in missing:
+                actions_store.set_snapshot(job.id, _snapshot(job))
+        entries = actions_store.get_entries("applied")
+
+    return [
+        {"job_id": job_id, "applied_at": entry.get("created_at", ""), **entry.get("job", {})}
+        for job_id, entry in entries
     ]

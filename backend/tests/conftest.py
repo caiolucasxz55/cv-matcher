@@ -28,7 +28,11 @@ def _isolate_custom_skills(tmp_path, monkeypatch: pytest.MonkeyPatch):
 
 @pytest.fixture(autouse=True)
 def _isolate_jobs_feed_data(tmp_path, monkeypatch: pytest.MonkeyPatch):
-    """Evita que testes leiam/escrevam `data/job_actions.json` e
-    `data/greenhouse_companies.json` reais."""
+    """Evita que testes escrevam no `data/job_actions.json` real e zera o
+    cache em memoria da aba "Vagas" entre testes."""
+    from app.jobs_feed import service
+
     monkeypatch.setenv("JOB_ACTIONS_PATH", str(tmp_path / "job_actions.json"))
-    monkeypatch.setenv("GREENHOUSE_COMPANIES_PATH", str(tmp_path / "greenhouse_companies_missing.json"))
+    service.clear_cache()
+    yield
+    service.clear_cache()

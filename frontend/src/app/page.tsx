@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { GapQuestions } from '@/components/GapQuestions';
 import { MatchReport } from '@/components/MatchReport';
 import { ResumePreview } from '@/components/ResumePreview';
+import { SourceJobBanner, type SourceJob } from '@/components/SourceJobBanner';
 import { ValidationPanel } from '@/components/ValidationPanel';
 import { VersionReview } from '@/components/VersionReview';
 import {
@@ -38,6 +39,7 @@ export default function Home() {
   const [jobTitle, setJobTitle] = useState('');
   const [description, setDescription] = useState('');
   const [language, setLanguage] = useState<CvLocale>('pt-br');
+  const [sourceJob, setSourceJob] = useState<SourceJob | null>(null);
   const [confirmations, setConfirmations] = useState<SkillConfirmationInput[]>([]);
 
   const [step, setStep] = useState<Step>('form');
@@ -61,7 +63,7 @@ export default function Home() {
     {},
   );
 
-  // Vinda da aba "Vagas internacionais" (botão "Gerar CV para esta vaga"):
+  // Vinda da aba "Vagas" (botão "Gerar CV para esta vaga"):
   // pré-preenche o formulário uma única vez ao montar.
   useEffect(() => {
     const prefill = consumePrefillJob();
@@ -69,6 +71,16 @@ export default function Home() {
     setDescription(prefill.description);
     if (prefill.company) setCompany(prefill.company);
     if (prefill.jobTitle) setJobTitle(prefill.jobTitle);
+    if (prefill.jobId && prefill.url) {
+      setSourceJob({
+        jobId: prefill.jobId,
+        url: prefill.url,
+        title: prefill.jobTitle,
+        company: prefill.company,
+        alreadyApplied: prefill.alreadyApplied,
+        snapshot: prefill.snapshot,
+      });
+    }
   }, []);
 
   function jobPayload(withConfirmations: SkillConfirmationInput[] = confirmations) {
@@ -205,6 +217,8 @@ export default function Home() {
         </p>
         <StepIndicator steps={STEP_LABELS} active={step} />
       </header>
+
+      {sourceJob && <SourceJobBanner job={sourceJob} />}
 
       {step === 'form' && (
         <Card>

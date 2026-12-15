@@ -1,43 +1,14 @@
-"""Coletores Remotive e Greenhouse — normalização a partir de respostas
-mockadas (sem bater na rede real: suíte precisa ser determinística e
-funcionar offline, como o resto do projeto)."""
+"""Adapters Greenhouse e InHire — normalização a partir de respostas mockadas
+(sem rede real: a suíte precisa ser determinística e funcionar offline)."""
 
 from __future__ import annotations
-
-from unittest.mock import AsyncMock, patch
 
 import httpx
 import pytest
 
-from app.jobs_feed.collectors.greenhouse import GreenhouseCollector, load_target_companies
-from app.jobs_feed.collectors.remotive import RemotiveCollector
-
-REMOTIVE_PAYLOAD = {
-    "jobs": [
-        {
-            "id": 111,
-            "url": "https://remotive.com/remote-jobs/software-dev/junior-dev-111",
-            "title": "Junior Python Developer",
-            "company_name": "Acme Inc",
-            "category": "Software Development",
-            "job_type": "full_time",
-            "publication_date": "2026-10-10T00:00:00",
-            "candidate_required_location": "Worldwide",
-            "description": "<p>Work with <b>Python</b> &amp; FastAPI.</p>",
-        },
-        {
-            "id": 222,
-            "url": "https://remotive.com/remote-jobs/sales/account-exec-222",
-            "title": "Account Executive",
-            "company_name": "SalesCo",
-            "category": "Sales",
-            "job_type": "full_time",
-            "publication_date": "2026-10-10T00:00:00",
-            "candidate_required_location": "USA",
-            "description": "<p>Close deals.</p>",
-        },
-    ]
-}
+from app.jobs_feed.collectors.greenhouse import GreenhouseCollector, detect_modality
+from app.jobs_feed.collectors.inhire import InHireCollector
+from tests.jobs_feed_helpers import make_company
 
 GREENHOUSE_PAYLOAD = {
     "jobs": [
@@ -54,65 +25,111 @@ GREENHOUSE_PAYLOAD = {
     ]
 }
 
+INHIRE_LIST = {
+    "tenantName": "Acme",
+    "jobsPage": [
+        {
+            "jobId": "abc-123",
+            "displayName": "Pessoa Desenvolvedora Back-end / Python Jr.",
+            "location": "São Paulo, SP, BR",
+            "workplaceType": "Remote",
+            "status": "published",
+        },
+        {"jobId": "old", "displayName": "Fechada", "status": "closed", "workplaceType": "Hybrid"},
+    ],
+}
 
-class _FakeResponse:
-    def __init__(self, payload: dict) -> None:
-        self._payload = payload
-
-    def raise_for_status(self) -> None:
-        return None
-
-    def json(self) -> dict:
-        return self._payload
+INHIRE_DETAIL = {
+    "jobId": "abc-123",
+    "description": "<p>Vaga com <strong>Python</strong> &amp; FastAPI.</p>",
+    "publishedAt": "2026-12-11T14:24:56.403Z",
+    "createdAt": "2026-12-10T10:00:00.000Z",
+}
 
 
-class TestRemotiveCollector:
+def _client(handler) -> httpx.AsyncClient:
+    return httpx.AsyncClient(transport=httpx.MockTransport(handler))
+
+
+class TestGreenhouse:
     @pytest.mark.anyio
-    async def test_normaliza_e_filtra_por_categoria_tecnica(self):
-        fake_get = AsyncMock(return_value=_FakeResponse(REMOTIVE_PAYLOAD))
-        with patch("httpx.AsyncClient.get", fake_get):
-            jobs = await RemotiveCollector().fetch()
+    async def test_normaliza_vagas_da_empresa(self):
+        seen = {}
 
-        assert len(jobs) == 1  # a vaga de Sales fica de fora
-        job = jobs[0]
-        assert job.id == "remotive:111"
-        assert job.source == "remotive"
-        assert job.title == "Junior Python Developer"
-        assert job.company == "Acme Inc"
-        assert job.remote is True
-        # HTML foi removido e as entidades desescapadas.
-        assert job.description == "Work with Python & FastAPI."
+        def handler(request: httpx.Request) -> httpx.Response:
+            seen["url"] = str(request.url)
+            return httpx.Response(200, json=GREENHOUSE_PAYLOAD)
 
+        company = make_company(slug="acme", name="Acme Brasil")
+        async with _client(handler) as client:
+            jobs = await GreenhouseCollector().fetch_jobs(company, client)
 
-class TestGreenhouseCollector:
-    @pytest.mark.anyio
-    async def test_normaliza_vagas_da_empresa_configurada(self):
-        fake_get = AsyncMock(return_value=_FakeResponse(GREENHOUSE_PAYLOAD))
-        with patch("httpx.AsyncClient.get", fake_get):
-            jobs = await GreenhouseCollector(companies=("acme",)).fetch()
-
-        assert len(jobs) == 1
-        job = jobs[0]
+        assert seen["url"] == "https://boards-api.greenhouse.io/v1/boards/acme/jobs?content=true"
+        [job] = jobs
         assert job.id == "greenhouse:333"
         assert job.source == "greenhouse"
-        assert job.company == "Acme Inc"
+        assert job.company == "Acme Brasil"  # nome da config, nao o da API
+        assert job.company_slug == "acme"
         assert job.location_raw == "Remote, Brazil"
-        assert job.remote is True  # "remote" esta em location.name
+        assert job.modality == "remoto"
         assert job.description == "We use Python and PostgreSQL."
 
     @pytest.mark.anyio
-    async def test_uma_empresa_fora_do_ar_nao_derruba_as_demais(self):
-        async def fake_get(self, url, **kwargs):  # noqa: ANN001
-            if "quebrada" in url:
-                raise httpx.ConnectError("boom")
-            return _FakeResponse(GREENHOUSE_PAYLOAD)
+    async def test_erro_http_levanta_para_o_service_isolar(self):
+        async with _client(lambda request: httpx.Response(404)) as client:
+            with pytest.raises(httpx.HTTPStatusError):
+                await GreenhouseCollector().fetch_jobs(make_company(), client)
 
-        with patch("httpx.AsyncClient.get", fake_get):
-            jobs = await GreenhouseCollector(companies=("quebrada", "acme")).fetch()
+    @pytest.mark.parametrize(
+        ("location", "title", "expected"),
+        [
+            ("Brazil (São Paulo - Hybrid)", "Dev", "híbrido"),
+            ("Remoto, Brasil", "Dev", "remoto"),
+            ("Curitiba or São Paulo | On-site", "Dev", "presencial"),
+            ("São Paulo", "Dev", "desconhecido"),
+        ],
+    )
+    def test_detecta_modalidade_pelo_local(self, location, title, expected):
+        assert detect_modality(location, title) == expected
 
-        assert len(jobs) == 1
-        assert jobs[0].company == "Acme Inc"
 
-    def test_usa_lista_padrao_quando_arquivo_nao_existe(self):
-        # O conftest aponta GREENHOUSE_COMPANIES_PATH para um arquivo inexistente.
-        assert load_target_companies() == ("gitlab", "stripe", "asana")
+class TestInHire:
+    @pytest.mark.anyio
+    async def test_lista_com_header_de_tenant_e_monta_url_publica(self):
+        seen = {}
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            seen["tenant"] = request.headers.get("x-tenant")
+            seen["url"] = str(request.url)
+            return httpx.Response(200, json=INHIRE_LIST)
+
+        company = make_company(source="inhire", slug="acme", name="Acme")
+        async with _client(handler) as client:
+            jobs = await InHireCollector().fetch_jobs(company, client)
+
+        assert seen == {"tenant": "acme", "url": "https://api.inhire.app/job-posts/public/pages"}
+        [job] = jobs  # a vaga "closed" fica de fora
+        assert job.id == "inhire:abc-123"
+        assert job.modality == "remoto"
+        assert job.location_raw == "São Paulo, SP, BR"
+        assert job.url == (
+            "https://acme.inhire.app/vagas/abc-123/pessoa-desenvolvedora-back-end-python-jr"
+        )
+        assert job.description == "" and job.posted_at == ""
+
+    @pytest.mark.anyio
+    async def test_enrich_busca_descricao_e_data_no_detalhe(self):
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path.endswith("/abc-123"):
+                assert request.headers.get("x-tenant") == "acme"
+                return httpx.Response(200, json=INHIRE_DETAIL)
+            return httpx.Response(200, json=INHIRE_LIST)
+
+        collector = InHireCollector()
+        company = make_company(source="inhire", slug="acme")
+        async with _client(handler) as client:
+            [job] = await collector.fetch_jobs(company, client)
+            full = await collector.enrich(job, client)
+
+        assert full.description == "Vaga com Python & FastAPI."
+        assert full.posted_at == "2026-12-11T14:24:56.403Z"

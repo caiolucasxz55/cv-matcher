@@ -1,5 +1,5 @@
 """Conversão simples de HTML de descrição de vaga para texto puro — ambas as
-fontes (Remotive, Greenhouse) devolvem a descrição como HTML com entidades
+fontes (Greenhouse, InHire) devolvem a descrição como HTML, às vezes com entidades
 escapadas."""
 
 from __future__ import annotations

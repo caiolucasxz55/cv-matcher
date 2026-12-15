@@ -1,12 +1,16 @@
 import type {
   AnalyzeResponse,
+  AppliedJob,
   CreateVersionPayload,
   CreateVersionResponse,
   GupyResponse,
+  JobActionResponse,
   JobActionType,
   JobAnalysis,
   JobPayload,
+  JobPreset,
   JobsFeedResponse,
+  JobSnapshot,
   Resume,
   RevalidateResponse,
   SkillsOverview,
@@ -172,22 +176,51 @@ export function revalidateResume(params: {
   );
 }
 
+/** Buscas pré-definidas da aba "Vagas" (vêm de `config/presets.json`). */
+export function getJobPresets(): Promise<JobPreset[]> {
+  return getJson<JobPreset[]>('/api/jobs-feed/presets', 'Falha ao carregar as buscas.');
+}
+
 /**
- * Vagas internacionais (júnior/trainee) coletadas de fontes públicas
- * (Remotive + Greenhouse, por enquanto), já classificadas e pontuadas
- * contra o currículo base. `refresh` força ignorar o cache do backend.
+ * Busca vagas no Brasil (Greenhouse + InHire) com uma busca pré-definida.
+ * `refresh` ignora o cache de 6h do backend.
  */
-export function getJobsFeed(refresh = false): Promise<JobsFeedResponse> {
+export function searchJobs(
+  preset: string,
+  { includeUnleveled = false, refresh = false } = {},
+): Promise<JobsFeedResponse> {
+  const params = new URLSearchParams({
+    preset,
+    include_unleveled: String(includeUnleveled),
+    refresh: String(refresh),
+  });
+  return getJson<JobsFeedResponse>(`/api/jobs-feed?${params}`, 'Falha ao buscar vagas.');
+}
+
+/**
+ * Busca "invisível": todas as vagas de tecnologia (júnior ou sem nível) que
+ * passam no filtro de local, ordenadas pelo match com o currículo base.
+ */
+export function getBestMatches({ refresh = false } = {}): Promise<JobsFeedResponse> {
   return getJson<JobsFeedResponse>(
-    `/api/jobs-feed${refresh ? '?refresh=true' : ''}`,
-    'Falha ao buscar vagas.',
+    `/api/jobs-feed/best?refresh=${refresh}`,
+    'Falha ao buscar os melhores matches.',
   );
 }
 
-export function postJobAction(jobId: string, action: JobActionType): Promise<JobsFeedResponse> {
-  return postJson<JobsFeedResponse>(
+export function getAppliedJobs(): Promise<AppliedJob[]> {
+  return getJson<AppliedJob[]>('/api/jobs-feed/applied', 'Falha ao carregar as candidaturas.');
+}
+
+/** `job` é a ficha mínima da vaga (sem descrição) para a aba Candidatadas. */
+export function postJobAction(
+  jobId: string,
+  action: JobActionType,
+  job?: JobSnapshot,
+): Promise<JobActionResponse> {
+  return postJson<JobActionResponse>(
     `/api/jobs-feed/${encodeURIComponent(jobId)}/action`,
-    { action },
+    { action, job },
     'Falha ao registrar a ação.',
   );
 }

@@ -1,0 +1,105 @@
+{
+  "defaults": {
+    "level_terms": [
+      "junior", "jr", "trainee", "estagio", "estagiario", "estagiaria",
+      "entry level", "entry-level", "early career", "new grad",
+      "intern", "internship", "associate", "assistente", "nivel i"
+    ],
+    "exclude_any": [
+      "senior", "sr", "pleno", "pl", "mid level", "mid-level", "lead", "lider", "lideranca",
+      "staff", "principal", "especialista", "specialist", "expert", "advisor", "partner",
+      "arquiteto", "arquiteta", "architect", "manager", "coordenador", "coordenadora",
+      "supervisor", "supervisora", "gerente", "head", "diretor", "director",
+      "ii", "iii", "iv",
+      "business development", "business developer", "sales development", "market development",
+      "desenvolvimento de negocios", "desenvolvimento humano", "desenvolvimento organizacional",
+      "automacao industrial", "automacao predial", "jovem aprendiz",
+      "executivo", "executiva", "account executive", "sales engineer", "desenvolvimento de canais",
+      "desenvolvedor de mercado", "tutor", "tutora", "professor", "professora", "formador", "formadora",
+      "advogado", "advogada"
+    ],
+    "remote_only": false
+  },
+  "best_match": {
+    "min_score": 60
+  },
+  "presets": [
+    {
+      "id": "dev-junior",
+      "label": "Dev Júnior",
+      "include_any": [
+        "desenvolvedor", "desenvolvedora", "developer", "dev", "programador", "programadora",
+        "desenvolvimento", "development", "analista de sistemas",
+        "software", "engenharia de software", "software engineer",
+        "full stack", "fullstack", "full-stack", "backend", "back-end", "back end",
+        "frontend", "front-end", "front end", "mobile", "ios", "android", "flutter", "react native"
+      ]
+    },
+    {
+      "id": "dev-backend-junior",
+      "label": "Dev Backend Júnior",
+      "include_any": [
+        "backend", "back-end", "back end", "java", "spring", "python", "django", "fastapi",
+        "node", "node.js", "nodejs", "nestjs", ".net", "c#", "php", "laravel", "golang",
+        "ruby", "rails", "kotlin", "elixir", "rust", "api", "apis", "microsservicos", "microservices"
+      ]
+    },
+    {
+      "id": "dev-frontend-junior",
+      "label": "Dev Frontend Júnior",
+      "include_any": [
+        "frontend", "front-end", "front end", "react", "react.js", "reactjs", "angular",
+        "vue", "vue.js", "vuejs", "svelte", "javascript", "typescript", "next.js", "nextjs",
+        "html", "css", "web"
+      ]
+    },
+    {
+      "id": "dev-fullstack-junior",
+      "label": "Dev Full Stack Júnior",
+      "include_any": ["full stack", "fullstack", "full-stack", "full cycle", "full-cycle"]
+    },
+    {
+      "id": "dev-python-junior",
+      "label": "Dev Python Júnior",
+      "include_any": ["python", "django", "fastapi", "flask", "pandas", "pyspark"]
+    },
+    {
+      "id": "dev-junior-remoto",
+      "label": "Dev Júnior (só remoto)",
+      "include_any": [
+        "desenvolvedor", "desenvolvedora", "developer", "dev", "programador", "programadora",
+        "desenvolvimento", "development", "analista de sistemas",
+        "software", "engenharia de software", "software engineer",
+        "full stack", "fullstack", "full-stack", "backend", "back-end", "back end",
+        "frontend", "front-end", "front end", "mobile", "ios", "android", "flutter", "react native"
+      ],
+      "remote_only": true
+    },
+    {
+      "id": "estagio-trainee-dev",
+      "label": "Estágio / Trainee em Tecnologia",
+      "include_any": [
+        "desenvolvedor", "desenvolvedora", "developer", "dev", "programador", "programadora",
+        "desenvolvimento", "development", "software", "sistemas", "engenharia de software",
+        "ciencia da computacao", "engenharia de computacao", "tecnologia", "ti", "dados", "data",
+        "ia", "ai", "automacao", "automation", "engenharia e produto"
+      ],
+      "level_terms": [
+        "estagio", "estagiario", "estagiaria", "trainee", "intern", "internship", "short job"
+      ]
+    },
+    {
+      "id": "ia-automacao-junior",
+      "label": "IA / Dados / Automação Júnior",
+      "include_any": [
+        "ia", "ai", "inteligencia artificial", "ia generativa", "genai", "gen ai",
+        "generative ai", "llm", "llms", "rag", "agentic", "agentes", "nlp",
+        "machine learning", "ml", "mlops", "deep learning", "visao computacional",
+        "computer vision", "cientista de dados", "ciencia de dados", "data science",
+        "data scientist", "engenheiro de dados", "engenheira de dados", "engenharia de dados",
+        "data engineer", "analytics engineer", "analista de dados", "data analyst",
+        "automacao", "automation", "rpa", "n8n", "low-code", "no-code", "forward deployed"
+      ]
+    }
+  ]
+}

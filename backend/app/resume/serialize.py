@@ -21,8 +21,11 @@ def resume_to_text(resume: Resume) -> str:
         "RESUMO PROFISSIONAL",
         resume.summary,
         "",
-        "EXPERIÊNCIA",
+        "FORMAÇÃO",
     ]
+    for education in resume.education:
+        lines.append(f"{education.degree} — {education.institution} ({education.period})")
+    lines.extend(["", "EXPERIÊNCIA"])
 
     for experience in resume.experience:
         lines.append(f"{experience.role} — {experience.company} ({experience.location})")
@@ -41,11 +44,6 @@ def resume_to_text(resume: Resume) -> str:
     lines.append("HABILIDADES TÉCNICAS")
     for category in resume.skill_categories:
         lines.append(f"{category.label}: {', '.join(category.items)}")
-    lines.append("")
-
-    lines.append("FORMAÇÃO")
-    for education in resume.education:
-        lines.append(f"{education.degree} — {education.institution} ({education.period})")
     lines.append("")
 
     lines.append("CURSOS")

@@ -218,7 +218,7 @@ BASE_RESUME = Resume(
     education=(
         ResumeEducation(
             id="edu-fiap",
-            degree="Tecnólogo em Análise e Desenvolvimento de Sistemas",
+            degree="Análise e Desenvolvimento de Sistemas",
             institution="FIAP – Centro Universitário",
             period="Concluído em Jul 2026",
         ),

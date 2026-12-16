@@ -155,6 +155,15 @@ def render_resume_pdf(resume: Resume, filename: str) -> PdfGenerationResult:
     story.extend(_section_title(titles.summary))
     story.append(Paragraph(_esc(resume.summary), _BODY))
 
+    # Formacao logo apos o resumo: curso superior recem-concluido e um dos
+    # primeiros filtros do recrutador para vaga junior.
+    story.extend(_section_title(titles.education))
+    for education in resume.education:
+        story.append(Paragraph(_esc(education.degree), _ROLE))
+        story.append(
+            Paragraph(f"{_esc(education.institution)}  ·  {_esc(education.period)}", _META)
+        )
+
     story.extend(_section_title(titles.experience))
     for experience in resume.experience:
         block: list = [
@@ -185,13 +194,6 @@ def render_resume_pdf(resume: Resume, filename: str) -> PdfGenerationResult:
             Paragraph(
                 f"<b>{_esc(category.label)}:</b> {_esc(', '.join(category.items))}", _BODY
             )
-        )
-
-    story.extend(_section_title(titles.education))
-    for education in resume.education:
-        story.append(Paragraph(_esc(education.degree), _ROLE))
-        story.append(
-            Paragraph(f"{_esc(education.institution)}  ·  {_esc(education.period)}", _META)
         )
 
     # Cursos e idiomas em linha corrida, nao em lista: sao secoes de baixo peso

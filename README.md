@@ -12,7 +12,7 @@ Ferramenta de otimização de currículo **baseada em evidências**: analisa a d
 frontend/   Next.js + TypeScript + React + Tailwind CSS   (UI)
 backend/    Python + FastAPI                              (toda a lógica de domínio)
 ```
-
+a
 ### Fluxo
 
 O CV Matcher **não gera currículo o tempo todo**. A função principal é diagnóstica; a geração fica atrás de um botão — e antes dela, a pessoa confirma o que o sistema não pode assumir sozinho.

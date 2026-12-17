@@ -2,7 +2,7 @@
   "defaults": {
     "level_terms": [
       "junior", "jr", "trainee", "estagio", "estagiario", "estagiaria",
-      "entry level", "entry-level", "early career", "new grad",
+      "entry level", "entry-level", "early career", "new grad", "graduate",
       "intern", "internship", "associate", "assistente", "nivel i"
     ],
     "exclude_any": [

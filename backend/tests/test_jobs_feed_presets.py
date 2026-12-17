@@ -115,3 +115,7 @@ def test_vagas_de_venda_e_ensino_com_palavra_de_dev_saem():
     assert not _matches("dev-junior", "Desenvolvedor de Mercado", unleveled=True)
     assert not _matches("dev-junior", "Tutor(a) de Avaliação - Engenharia de Software", unleveled=True)
     assert not _matches("dev-junior", "Business Developer (FX Sales Associate)")
+
+
+def test_graduate_e_nivel_de_entrada():
+    assert _matches("dev-junior", "Graduate Software Engineer")

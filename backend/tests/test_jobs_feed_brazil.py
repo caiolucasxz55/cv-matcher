@@ -62,7 +62,15 @@ def test_remota_que_cita_o_brasil_fica_em_qualquer_cidade(location: str):
 
 @pytest.mark.parametrize(
     "location",
-    ["Remote - US", "Lisbon", "Mexico City", "London, UK", "Remote, Americas", "Boston, MA"],
+    [
+        "Remote - US",
+        "Lisbon",
+        "Mexico City",
+        "London, UK",
+        "Boston, MA",
+        "Remote, Any, United States, AMER",
+        "Europe - Remote",
+    ],
 )
 def test_remota_explicitamente_estrangeira_sai(location: str):
     job = make_job(location_raw=location, modality="remoto")
@@ -83,3 +91,11 @@ def test_remota_latam_conta_como_brasil():
 def test_cidade_e_a_primeira_parte_de_cada_opcao():
     assert in_onsite_city("Brazil- São Paulo")
     assert not in_onsite_city("Osasco, Sao Paulo, Brasil")
+
+
+@pytest.mark.parametrize(
+    "location", ["Worldwide", "Remote - Anywhere", "Global - Remote", "Home Based - Americas"]
+)
+def test_remota_aberta_a_qualquer_pais_aceita_o_brasil(location: str):
+    job = make_job(location_raw=location, modality="remoto")
+    assert is_brazil_job(job, FOREIGN_COMPANY)

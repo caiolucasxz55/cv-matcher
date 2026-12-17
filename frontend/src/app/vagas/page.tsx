@@ -89,6 +89,7 @@ export default function VagasPage() {
   const [bestSummary, setBestSummary] = useState<JobsSearchSummary | null>(null);
   const [loadingBest, setLoadingBest] = useState<'load' | 'refresh' | null>(null);
   const [minScore, setMinScore] = useState<number>(60);
+  const [remoteOnly, setRemoteOnly] = useState(false);
 
   useEffect(() => {
     getJobPresets()
@@ -140,8 +141,14 @@ export default function VagasPage() {
     [listings],
   );
   const visibleBest = useMemo(
-    () => (best ?? []).filter((item) => item.action !== 'discarded' && item.score >= minScore),
-    [best, minScore],
+    () =>
+      (best ?? []).filter(
+        (item) =>
+          item.action !== 'discarded' &&
+          item.score >= minScore &&
+          (!remoteOnly || item.job.modality === 'remoto'),
+      ),
+    [best, minScore, remoteOnly],
   );
 
   async function handleAction(listing: JobListing, action: JobActionType): Promise<void> {
@@ -322,6 +329,14 @@ export default function VagasPage() {
                 config, ordenadas pelo match com o seu currículo — sem escolher palavra-chave.
               </p>
               <label className="flex items-center gap-1.5 text-xs text-zinc-600">
+                <input
+                  type="checkbox"
+                  checked={remoteOnly}
+                  onChange={(event) => setRemoteOnly(event.target.checked)}
+                />
+                Só remotas
+              </label>
+              <label className="flex items-center gap-1.5 text-xs text-zinc-600">
                 Match mínimo
                 <select
                   value={minScore}
@@ -359,7 +374,7 @@ export default function VagasPage() {
               <SummaryBar summary={filteredSummary(bestSummary, visibleBest)} />
               {visibleBest.length === 0 && (
                 <p className="rounded-lg border border-zinc-200 bg-white p-4 text-sm text-zinc-500">
-                  Nenhuma vaga com match de {minScore}% ou mais.
+                  Nenhuma vaga{remoteOnly ? ' remota' : ''} com match de {minScore}% ou mais.
                 </p>
               )}
               {renderCards(visibleBest)}

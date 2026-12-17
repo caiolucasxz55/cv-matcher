@@ -5,7 +5,10 @@
        InHire: "São Paulo, SP, BR"), uma cidade brasileira ou uma UF que não
        se confunde com sigla estrangeira; ou
     2. o local cita "LATAM"/"América Latina"; ou
-    3. o local não cita nenhum país/região estrangeira e a empresa da config
+    3. o local é aberto a qualquer país ou às Américas ("Worldwide",
+       "Anywhere", "Global - Remote", "Home Based - Americas") e não cita um
+       país estrangeiro específico; ou
+    4. o local não cita nenhum país/região estrangeira e a empresa da config
        tem `brazil_company: true`.
   Quando o local cita o Brasil E outro país ("Bogotá; Mexico City; São
   Paulo"), a vaga fica: o Brasil é uma das opções.
@@ -47,6 +50,12 @@ _BRAZIL_CITIES = (
 
 _LATAM_WORDS = ("latam", "latin america", "america latina", "south america", "america do sul")
 
+#: Remota aberta a qualquer país (ou às Américas): aceita o Brasil, desde que o
+#: local não cite também um país estrangeiro ("Remote, United States, AMER" sai).
+_GLOBAL_WORDS = (
+    "worldwide", "anywhere", "global", "globally", "work from anywhere", "americas", "amer",
+)
+
 #: Países, regiões e cidades estrangeiras comuns em boards de vagas.
 _FOREIGN_WORDS = (
     "united states", "usa", "us", "u.s.", "canada", "mexico", "argentina", "chile",
@@ -55,7 +64,7 @@ _FOREIGN_WORDS = (
     "england", "ireland", "irlanda", "germany", "alemanha", "france", "franca",
     "netherlands", "holanda", "italy", "italia", "poland", "polonia", "india",
     "singapore", "japan", "japao", "china", "australia", "israel", "europe", "europa",
-    "emea", "apac", "americas", "north america", "na", "eu", "lisbon", "lisboa",
+    "emea", "apac", "north america", "na", "eu", "lisbon", "lisboa",
     "porto", "madrid", "barcelona", "london", "londres", "dublin", "berlin", "amsterdam",
     "paris", "new york", "san francisco", "seattle", "austin", "chicago", "boston",
     "toronto", "vancouver", "mexico city", "cidade do mexico", "bogota", "buenos aires",
@@ -110,8 +119,11 @@ def is_brazil_job(job: NormalizedJob, company: Company | None) -> bool:
         return in_onsite_city(location)
     if mentions_brazil(location):
         return True
-    if has_any(normalize(location), _LATAM_WORDS):
+    text = normalize(location)
+    if has_any(text, _LATAM_WORDS):
         return True
     if mentions_foreign(location):
         return False
+    if has_any(text, _GLOBAL_WORDS):
+        return True
     return bool(company and company.brazil_company)
